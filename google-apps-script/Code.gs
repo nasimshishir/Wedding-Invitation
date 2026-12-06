@@ -8,7 +8,7 @@
  *
  * SETUP:
  * 1. Open your Google Sheet -> Extensions -> Apps Script -> paste this file -> Save.
- * 2. Update BASE_SITE_URL below to your live Vercel URL (e.g. "https://sagor-and-moon.vercel.app").
+ * 2. Set API_SECRET in Script Properties and GOOGLE_SCRIPT_SECRET on the website.
  * 3. Run `setupWeddingSheets()` once from the Apps Script toolbar to create "Guest List" & "Respond List".
  * 4. Deploy -> New deployment -> Web app:
  *      - Execute as: Me
@@ -16,7 +16,6 @@
  * 5. Put the Groom Sheet's /exec URL into GOOGLE_SCRIPT_URL_GROOM and the Bride Sheet's /exec URL into GOOGLE_SCRIPT_URL_BRIDE.
  */
 
-const BASE_SITE_URL = "https://your-wedding-site.vercel.app";
 
 const GUEST_LIST_SHEET = "Guest List";
 const RESPOND_LIST_SHEET = "Respond List";
@@ -78,7 +77,7 @@ function setupWeddingSheets() {
       "",
       "",
       "",
-      `=IF(A2="","","${BASE_SITE_URL}/invite/"&A2)`,
+      "Copy signed link from website dashboard",
       "Spreadsheet",
     ]);
   }
@@ -93,6 +92,11 @@ function setupWeddingSheets() {
     respondSheet.getRange(1, 1, 1, RESPOND_HEADERS.length).setFontWeight("bold").setBackground("#F3EADC");
     respondSheet.setFrozenRows(1);
   }
+}
+
+function literalText(value) {
+  const text = String(value || "");
+  return /^[=+@-]/.test(text) ? "'" + text : text;
 }
 
 function jsonResponse(obj) {
@@ -150,40 +154,26 @@ function appendRespondRow(ss, action, guest) {
     guest.status,
     guest.attendingCount,
     guest.maxSeats,
-    guest.phone,
-    guest.message,
+    literalText(guest.phone),
+    literalText(guest.message),
   ]);
 }
 
-function doGet(e) {
-  const action = e && e.parameter ? e.parameter.action : "";
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sheet = ss.getSheetByName(GUEST_LIST_SHEET);
-  if (!sheet) {
-    return jsonResponse({ error: 'Sheet "Guest List" not found. Run setupWeddingSheets() first.' });
-  }
-
-  if (action === "getGuest") {
-    const slug = String(e.parameter.slug || "").trim().toLowerCase();
-    const rowIdx = findGuestRowIndex(sheet, slug);
-    if (rowIdx === -1) return jsonResponse({ guest: null });
-    const row = sheet.getRange(rowIdx, 1, 1, GUEST_HEADERS.length).getValues()[0];
-    return jsonResponse({ guest: rowToGuest(row) });
-  }
-
-  if (action === "listGuests") {
-    return jsonResponse({ guests: getAllGuests(sheet) });
-  }
-
-  return jsonResponse({ ok: true, message: "Wedding Guest List & Respond List Apps Script active." });
+// All data access goes through authenticated POST requests from the website server.
+function doGet() {
+  return jsonResponse({ error: "Authenticated POST required" });
 }
 
 function doPost(e) {
+  let payload;
+  try { payload = JSON.parse(e.postData.contents || "{}"); }
+  catch (_) { return jsonResponse({ error: "Invalid request" }); }
+  const secret = PropertiesService.getScriptProperties().getProperty("API_SECRET");
+  if (!secret || payload.apiKey !== secret) return jsonResponse({ error: "Unauthorized" });
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
 
   try {
-    const payload = JSON.parse(e.postData.contents || "{}");
     const action = payload.action;
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     const sheet = ss.getSheetByName(GUEST_LIST_SHEET);
@@ -192,6 +182,13 @@ function doPost(e) {
     }
 
     const slug = String(payload.slug || "").trim().toLowerCase();
+
+    if (action === "listGuests") return jsonResponse({ guests: getAllGuests(sheet) });
+    if (action === "getGuest") {
+      const rowIdx = findGuestRowIndex(sheet, slug);
+      if (rowIdx === -1) return jsonResponse({ guest: null });
+      return jsonResponse({ guest: rowToGuest(sheet.getRange(rowIdx, 1, 1, GUEST_HEADERS.length).getValues()[0]) });
+    }
 
     if (action === "trackOpen") {
       const rowIdx = findGuestRowIndex(sheet, slug);
@@ -222,17 +219,18 @@ function doPost(e) {
       const row = sheet.getRange(rowIdx, 1, 1, GUEST_HEADERS.length).getValues()[0];
       const current = rowToGuest(row);
       const now = payload.timestamp || new Date().toISOString();
-      const attending = Boolean(payload.attending);
+      if (typeof payload.attending !== "boolean") return jsonResponse({ error: "Invalid attendance" });
+      const attending = payload.attending;
       const count = attending
-        ? Math.max(1, Math.min(current.maxSeats, Number(payload.attendingCount) || 1))
+        ? Math.max(1, Math.min(current.maxSeats, Math.round(Number(payload.attendingCount) || 1)))
         : 0;
       const nextStatus = attending ? "Attending" : "Declined";
       const nextOpenedAt = current.openedAt || now;
-      const msg = String(payload.message || "").trim();
-      const phone = String(payload.phone || "").trim();
+      const msg = String(payload.message || "").trim().slice(0, 2000);
+      const phone = String(payload.phone || "").trim().slice(0, 50);
 
       sheet.getRange(rowIdx, 4, 1, 7).setValues([
-        [nextStatus, nextOpenedAt, Math.max(1, current.openCount), count, now, msg, phone],
+        [nextStatus, nextOpenedAt, Math.max(1, current.openCount), count, now, literalText(msg), literalText(phone)],
       ]);
 
       const updated = Object.assign({}, current, {
@@ -251,23 +249,25 @@ function doPost(e) {
 
     if (action === "upsertGuest") {
       const displayName = String(payload.displayName || "").trim();
-      const maxSeats = Math.max(1, Math.min(20, Number(payload.maxSeats) || 1));
+      const maxSeats = Math.max(1, Math.min(20, Math.round(Number(payload.maxSeats) || 1)));
       const addedBy = String(payload.addedBy || "").trim();
+      if (!/^[a-z0-9-]{1,100}$/.test(slug) || !displayName || displayName.length > 200) return jsonResponse({ error: "Invalid guest" });
       const rowIdx = findGuestRowIndex(sheet, slug);
 
       if (rowIdx >= 2) {
-        sheet.getRange(rowIdx, 2, 1, 2).setValues([[displayName, maxSeats]]);
+        sheet.getRange(rowIdx, 2, 1, 2).setValues([[literalText(displayName), maxSeats]]);
         if (addedBy) {
           sheet.getRange(rowIdx, 12).setValue(addedBy);
         }
+        const oldCount = Number(sheet.getRange(rowIdx, 7).getValue()) || 0;
+        sheet.getRange(rowIdx, 7).setValue(Math.min(oldCount, maxSeats));
         const updatedRow = sheet.getRange(rowIdx, 1, 1, GUEST_HEADERS.length).getValues()[0];
         return jsonResponse({ guest: rowToGuest(updatedRow) });
       }
 
-      const newRowNum = sheet.getLastRow() + 1;
       sheet.appendRow([
         slug,
-        displayName,
+        literalText(displayName),
         maxSeats,
         "Not Opened",
         "",
@@ -276,7 +276,7 @@ function doPost(e) {
         "",
         "",
         "",
-        `=IF(A${newRowNum}="","","${BASE_SITE_URL}/invite/"&A${newRowNum})`,
+        "Copy signed link from website dashboard",
         addedBy,
       ]);
       const createdRow = sheet.getRange(newRowNum, 1, 1, GUEST_HEADERS.length).getValues()[0];

@@ -1,3 +1,4 @@
+import { canAccessInvite } from "@/lib/invite-access";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { InvitationCard } from "@/components/InvitationCard";
@@ -9,13 +10,15 @@ export const dynamic = "force-dynamic";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ token?: string }>;
 }
 
 export async function generateMetadata({
-  params,
+  params, searchParams,
 }: PageProps): Promise<Metadata> {
   const { slug } = await params;
-  const guest = await getGuestBySlug(slug);
+  const { token = "" } = await searchParams;
+  const guest = canAccessInvite(slug, token) ? await getGuestBySlug(slug) : null;
 
   if (!guest) {
     return {
@@ -31,6 +34,8 @@ export async function generateMetadata({
   return {
     title: `Invitation for ${guest.displayName} — ${pairTitle}'s Wedding`,
     description: `Assalamu Alaikum ${guest.displayName}! You are cordially invited to the Nikah & Mutual Wedding Reception of ${pairTitle} on ${WEDDING_CONFIG.event.dateDisplay}.`,
+    robots: { index: false, follow: false },
+    referrer: "no-referrer",
     openGraph: {
       title: `Invitation for ${guest.displayName} — ${pairTitle}`,
       description: `Join us for the Nikah & Mutual Reception on ${WEDDING_CONFIG.event.dateDisplay} at ${WEDDING_CONFIG.event.venueName}.`,
@@ -38,9 +43,10 @@ export async function generateMetadata({
   };
 }
 
-export default async function PersonalizedInvitePage({ params }: PageProps) {
+export default async function PersonalizedInvitePage({ params, searchParams }: PageProps) {
   const { slug } = await params;
-  const guest = await getGuestBySlug(slug);
+  const { token = "" } = await searchParams;
+  const guest = canAccessInvite(slug, token) ? await getGuestBySlug(slug) : null;
 
   if (!guest) {
     return (
@@ -72,5 +78,5 @@ export default async function PersonalizedInvitePage({ params }: PageProps) {
     );
   }
 
-  return <InvitationCard initialGuest={guest} />;
+  return <InvitationCard initialGuest={guest} accessToken={token} />;
 }

@@ -1,53 +1,132 @@
-# Digital Wedding Invitation & RSVP System (Next.js)
+# Wedding invitation
 
-An interactive 3D **Ivory & Champagne Floral** digital wedding invitation built with **Next.js (App Router)**, **Tailwind CSS**, and **Framer Motion**, featuring:
+An ivory and champagne floral invitation built with Next.js, React, Tailwind CSS,
+and Framer Motion. The current design has an animated gatefold seal, keepsake flip
+card, scratch reveal, countdown, schedule, maps, calendar export, and optional RSVP
+workflow. The next visual redesign will be based on supplied references.
 
-- **Pre-Configured Guest URLs (`/invite/[slug]`)** with personalized WhatsApp/iMessage Open Graph previews (`displayName` in title & envelope).
-- **Interactive 3D Envelope, Wax Seal & Flip-Card Experience** — 3D perspective envelope unfolding, pointer-reactive holographic champagne foil glare, and a 3D double-sided Hero Invitation / Keepsake Pass flip card.
-- **Bride's Side & Groom's Side Customization** — adapts parent names, couple name order, warm greeting, and family coordinator contact automatically per guest.
-- **Two Separate Google Spreadsheets (Bride & Groom)** — each spreadsheet has **2 sheets** (`Guest List` and `Respond List`), automatically merged in `/dashboard`.
-- **Single-Day Schedule** — unified whole-day flow covering the Sacred **Nikah** Ceremony and the **Mutual Wedding Reception & Dinner** (with zero mention of gifts or a gift corner).
-- **Automatic Open & Non-Response Tracking** — tracks `Not Opened`, `Opened` (viewed invite, not yet responded), `Attending`, and `Declined`, plus exact attending guest counts up to `maxSeats`.
+## Local development
 
----
-
-## 1. Quick Start (Local)
-
-```bash
+```sh
 npm install
 cp .env.example .env.local
 npm run dev
 ```
 
-Open:
-- `http://localhost:3000` — Main cover & quick links
-- `http://localhost:3000/invite/karim-uncle` — Groom's side sample (`Not Opened` -> `Opened` on visit)
-- `http://localhost:3000/invite/farhana-apu` — Bride's side sample
-- `http://localhost:3000/dashboard` — Host RSVP & Open Tracker (default passcode: `nikah2026`)
+Open `/invite/karim-uncle` or `/invite/farhana-apu` for sample invitations.
+Set a private `HOST_PASSCODE` in `.env.local` to use `/dashboard`; family-specific
+passcodes enable their own portals. There are no built-in dashboard passwords.
+Local samples work without a signing secret in development only.
 
----
+Customize names, date, venue, schedule, attire and contacts in
+`src/config/wedding.ts`. The current values are placeholders, including the Hijri
+date, which must be verified for the actual event.
 
-## 2. Customize Names, Venue & Date
+## Private invitation links
 
-Edit `src/config/wedding.ts` to replace all placeholder names, parents' names, date/time, Google Maps / Apple Maps links, dress code swatches, and Bride/Groom coordinator phone numbers.
+Set `INVITE_SIGNING_SECRET` to a random value (`openssl rand -hex 32`) before
+production use. Copy complete links from the dashboard: each includes a signed
+`?token=...` value. A guessed household slug alone cannot open the invitation or
+change its RSVP. Shared links can still be used by anyone they are forwarded to;
+this is a lightweight invitation link, not a guest identity verification system.
+Changing the signing secret invalidates existing links. Invitations request no
+search indexing and no referrer sharing.
 
----
+The home page’s design samples at `/sample-2`, `/sample-3` and `/sample-4` are
+public previews. Personalized household invitations require signed dashboard links
+in production. Personal sharing previews include text but no custom OG
+image. Do not put personal credentials in public repository files.
 
-## 3. Connect Your Two Google Spreadsheets (Bride & Groom)
+## Google Sheets (only if retaining guest management)
 
-Create **two separate Google Sheets** (one for the Groom's side, one for the Bride's side). In **each** spreadsheet:
+Create a separate spreadsheet for each family. In each one:
 
-1. Open **Extensions → Apps Script**, paste `google-apps-script/Code.gs`, and save.
-2. Update `BASE_SITE_URL` on line 19 to your live Vercel URL.
-3. Run `setupWeddingSheets()` once to create the **`Guest List`** and **`Respond List`** sheets.
-4. Click **Deploy → New deployment → Web app**:
-   - **Execute as:** Me
-   - **Who has access:** Anyone
-5. Copy both `/exec` Web App URLs into `.env.local` and Vercel Environment Variables, along with separate passcodes for each family:
-   ```env
-   GOOGLE_SCRIPT_URL_GROOM=https://script.google.com/macros/s/GROOM_SCRIPT_ID/exec
-   GOOGLE_SCRIPT_URL_BRIDE=https://script.google.com/macros/s/BRIDE_SCRIPT_ID/exec
-   GROOM_PASSCODE=your-groom-side-password
-   BRIDE_PASSCODE=your-bride-side-password
-   HOST_PASSCODE=optional-master-password
-   ```
+1. Open Extensions → Apps Script and paste `google-apps-script/Code.gs`.
+2. In Project Settings → Script Properties, add `API_SECRET` with a random secret.
+   Use the same secret in both projects and in the website's `GOOGLE_SCRIPT_SECRET`.
+3. Run `setupWeddingSheets()` to create `Guest List` and `Respond List`.
+4. Deploy a Web app executing as you, accessible to Anyone. All data requests are
+   authenticated POSTs; unauthenticated requests cannot read or change guests.
+5. Set `GOOGLE_SCRIPT_URL_GROOM` and `GOOGLE_SCRIPT_URL_BRIDE` to their `/exec` URLs.
+
+After updating an existing Apps Script, publish a new deployment version too.
+Previously deployed code does not update automatically. The old spreadsheet
+`inviteUrl` column is no longer generated: use the website dashboard's signed
+links. Existing unsigned links must be replaced. Keep slugs unique across families.
+The optional legacy `GOOGLE_SCRIPT_URL` supports a single groom-side sheet only.
+
+Production writes require Google Sheets. Without it, sample invitations can still
+be viewed with valid signed links, but saves explicitly fail rather than claiming
+to persist data in temporary server memory. Development uses atomic JSON writes
+and serializes mutations within one process; this is not multi-server storage.
+
+## Behavior and limits
+
+- An open is counted after the guest opens the seal, once per page mount.
+- RSVP updates are logged in Sheets and headcounts are capped to reserved seats.
+- Blessing taps animate locally; there is no invented total or saved blessings wall.
+- Passcode failures are throttled per process (10 attempts / 15 minutes). For a
+  public multi-instance deployment, configure an IP rate limit at the hosting proxy.
+- Guest management remains available pending the redesign; there is no need to
+  configure Sheets if the final invitation does not collect responses.
+
+## Checks
+
+```sh
+npm run typecheck
+npm test
+npm run build
+```
+
+Regression tests cover signed access, dashboard roles/throttling, calendar time,
+local persistence/concurrent updates, cross-family collisions, production save
+failure, and Apps Script authorization. They use temporary test data.
+
+## Second sample — The Burgundy Garden
+
+Open `/sample-2` for the standalone cinematic invitation inspired by
+https://events.qutum.store/280285. It does not replace either personalized invitation.
+The sample uses the shared placeholder wedding configuration and has no guest
+tracking, reserved-seat flow, RSVP form, or database dependency.
+
+The envelope opens into a looping courtyard video, layered floral arrangements,
+burgundy sections, torn-paper countdown, schedule, venue link and family introduction.
+Music is the existing synthesized ambient chime; the reference song is not included.
+Animation and sound have separate controls. Reduced-motion preferences disable
+autoplay and decorative movement. A replay button reopens the envelope.
+
+Reference imagery is stored locally in `public/sample-2`; see its `SOURCES.md`.
+
+## Third sample — The Marigold Courtyard
+
+Open `/sample-3` for the standalone Holud invitation inspired by
+https://events.qutum.store/243765. Marigold garlands, Bengali lettering, a layered
+illustrated couple, floral countdown arch and alternating illustrated timeline
+follow the reference's visual direction. It preserves the other samples.
+
+Names, parents, date and location use the shared placeholder wedding configuration;
+the Holud timeline is demonstration copy specific to this sample. The venue image
+is reference scenery, not a verified photograph of the configured venue. There
+is no RSVP form, guest tracking, reservation or database dependency. Music uses
+the existing synthesized chime. Animation, music and replay controls are included.
+Artwork provenance is in `public/sample-3/SOURCES.md`. The white envelope reuses
+the locally stored paper flaps from Sample 2 with this reference's gold seal.
+
+## Fourth sample — Sage Embroidered Invitation
+
+Open `/sample-4` for the faithful recreation of https://events.qutum.store/859191.
+This replaces the earlier Sage & Silk experiment on this route. Original source
+artwork, portrait section geometry, EB Garamond/Cormorant/Cinzel type, embroidered
+frames, villa, swans, pearl borders, sage gatefold and footer garden are retained.
+
+Names, dates, venue, attire and ceremony times use the project's placeholders.
+Personal story text and additional-gathering details remain neutral placeholders.
+The reference gift frame contains Duas & Blessings copy. RSVP is an interactive
+local preview: it validates and displays a sample acknowledgement, sends nothing,
+and saves no guest information. The reference's social contacts and terms are
+not represented as this wedding's contacts. A source credit is included.
+
+Artwork provenance is in `public/sample-4/reference/SOURCES.md`. The cover image
+was edited only to personalize the central initials to Z & A, preserving alpha.
+To avoid collisions between local previews, set `WEDDING_BUILD_DIR` to an isolated
+`.next-*` directory when starting an additional Next.js development server.

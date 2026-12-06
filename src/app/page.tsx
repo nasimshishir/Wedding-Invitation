@@ -43,8 +43,20 @@ export default function HomePage() {
             Please open the custom link sent to you via WhatsApp or message.
           </p>
 
+          <Link href="/sample-2" className="mt-7 inline-flex items-center gap-3 rounded-full border border-[#6d2431]/30 bg-[#530c20] px-6 py-3 text-sm text-[#f7f3ee] transition hover:opacity-90">
+            Sample 2 · The Burgundy Garden <ArrowRight className="h-4 w-4" />
+          </Link>
+
+          <Link href="/sample-3" className="mt-3 inline-flex items-center gap-3 rounded-full border border-[#b89627]/40 bg-[#f7d959] px-6 py-3 text-sm text-[#425738] transition hover:opacity-90">
+            Sample 3 · The Marigold Courtyard <ArrowRight className="h-4 w-4" />
+          </Link>
+
+          <Link href="/sample-4" className="mt-3 inline-flex items-center gap-3 rounded-full border border-[#8e9a80]/50 bg-[#e4e8dc] px-6 py-3 text-sm text-[#364a39] transition hover:opacity-90">
+            Sample 4 · Sage Embroidery <ArrowRight className="h-4 w-4" />
+          </Link>
+
           {/* Demo & Host Quick Links */}
-          <div className="mt-8 w-full rounded-2xl border border-champagne-300/70 bg-ivory-50/85 p-5 text-left">
+          {process.env.NODE_ENV !== "production" ? <div className="mt-8 w-full rounded-2xl border border-champagne-300/70 bg-ivory-50/85 p-5 text-left">
             <div className="flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-champagne-700 uppercase">
               <Sparkles className="h-3.5 w-3.5" />
               Preview &amp; Host Tools
@@ -78,7 +90,7 @@ export default function HomePage() {
               <LayoutDashboard className="h-3.5 w-3.5" />
               Open Host Dashboard
             </Link>
-          </div>
+          </div> : null}
         </div>
       </div>
     </div>

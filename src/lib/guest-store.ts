@@ -1,5 +1,6 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import { randomUUID } from "node:crypto";
 import type {
   DashboardSummary,
   GuestRecord,
@@ -38,7 +39,7 @@ function getEndpointForSide(side: GuestSide): string | null {
   const endpoints = getConfiguredEndpoints();
   const match = endpoints.find((ep) => ep.side === side);
   if (match) return match.url;
-  return endpoints[0]?.url ?? null;
+  return process.env.GOOGLE_SCRIPT_URL?.trim() || null;
 }
 
 export function isGoogleSheetsConnected(): boolean {
@@ -47,28 +48,41 @@ export function isGoogleSheetsConnected(): boolean {
 
 async function readLocalGuests(): Promise<GuestRecord[]> {
   if (globalForDemo.__weddingDemoGuests) {
-    return globalForDemo.__weddingDemoGuests;
+    return structuredClone(globalForDemo.__weddingDemoGuests);
   }
   try {
     const raw = await fs.readFile(DATA_FILE, "utf8");
     const parsed = JSON.parse(raw) as GuestRecord[];
     const list = Array.isArray(parsed) ? parsed : [];
     globalForDemo.__weddingDemoGuests = list;
-    return list;
+    return structuredClone(list);
   } catch {
     return [];
   }
 }
 
 async function writeLocalGuests(guests: GuestRecord[]): Promise<void> {
-  globalForDemo.__weddingDemoGuests = guests;
-  try {
-    await fs.mkdir(path.dirname(DATA_FILE), { recursive: true });
-    await fs.writeFile(DATA_FILE, JSON.stringify(guests, null, 2) + "\n", "utf8");
-  } catch {
-    // Serverless environments (e.g. Vercel) have a read-only filesystem;
-    // keep the updated state in memory until Google Sheets URLs are configured.
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("Connect Google Sheets to save responses in production.");
   }
+  await fs.mkdir(path.dirname(DATA_FILE), { recursive: true });
+  const tempFile = `${DATA_FILE}.${randomUUID()}.tmp`;
+  try {
+    await fs.writeFile(tempFile, JSON.stringify(guests, null, 2) + "\n", "utf8");
+    await fs.rename(tempFile, DATA_FILE);
+    globalForDemo.__weddingDemoGuests = structuredClone(guests);
+  } finally {
+    await fs.unlink(tempFile).catch(() => {});
+  }
+}
+
+// Serialize read/modify/write transactions in the local development process.
+let localMutation: Promise<unknown> = Promise.resolve();
+function serializeLocal<T>(operation: () => Promise<T>): Promise<T> {
+  if (isGoogleSheetsConnected()) return operation();
+  const result = localMutation.then(operation);
+  localMutation = result.catch(() => {});
+  return result;
 }
 
 function normalizeGuest(
@@ -111,40 +125,30 @@ function normalizeGuest(
   };
 }
 
-async function callAppsScriptGet<T>(
-  scriptUrl: string,
-  params: Record<string, string>
-): Promise<T> {
-  const url = new URL(scriptUrl);
-  for (const [key, value] of Object.entries(params)) {
-    url.searchParams.set(key, value);
-  }
-  const res = await fetch(url.toString(), {
-    method: "GET",
-    redirect: "follow",
-    cache: "no-store",
-  });
-  if (!res.ok) {
-    throw new Error(`Google Script GET failed (${res.status})`);
-  }
-  return (await res.json()) as T;
+async function callAppsScriptGet<T>(scriptUrl: string, params: Record<string, string>): Promise<T> {
+  return callAppsScriptPost<T>(scriptUrl, params);
 }
 
 async function callAppsScriptPost<T>(
   scriptUrl: string,
   payload: Record<string, unknown>
 ): Promise<T> {
+  const apiKey = process.env.GOOGLE_SCRIPT_SECRET?.trim();
+  if (!apiKey) throw new Error("Set GOOGLE_SCRIPT_SECRET to connect Google Sheets.");
   const res = await fetch(scriptUrl, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
+    body: JSON.stringify({ ...payload, apiKey }),
+    signal: AbortSignal.timeout(15000),
     redirect: "follow",
     cache: "no-store",
   });
   if (!res.ok) {
     throw new Error(`Google Script POST failed (${res.status})`);
   }
-  return (await res.json()) as T;
+  const data = await res.json();
+  if (data.error) throw new Error(String(data.error));
+  return data as T;
 }
 
 async function resolveRemoteGuestEndpoint(
@@ -153,23 +157,15 @@ async function resolveRemoteGuestEndpoint(
   const endpoints = getConfiguredEndpoints();
   const results = await Promise.all(
     endpoints.map(async (ep) => {
-      try {
-        const data = await callAppsScriptGet<{ guest: GuestRecord | null }>(
-          ep.url,
-          { action: "getGuest", slug }
-        );
-        if (data.guest) {
-          return {
-            endpoint: ep,
-            guest: normalizeGuest(data.guest, ep.side),
-          };
-        }
-      } catch (err) {
-        console.error(`Failed querying ${ep.side} spreadsheet:`, err);
-      }
-      return null;
+      const data = await callAppsScriptGet<{ guest: GuestRecord | null }>(
+        ep.url, { action: "getGuest", slug }
+      );
+      return data.guest ? { endpoint: ep, guest: normalizeGuest(data.guest, ep.side) } : null;
     })
   );
+  if (results.filter(Boolean).length > 1) {
+    throw new Error("Duplicate invitation slug across family spreadsheets. Choose unique slugs.");
+  }
 
   return results.find((r) => r !== null) ?? null;
 }
@@ -211,7 +207,7 @@ export async function listGuests(sideFilter?: GuestSide): Promise<GuestRecord[]>
     .filter((g) => !sideFilter || g.side === sideFilter);
 }
 
-export async function trackGuestOpen(
+async function trackGuestOpenInternal(
   slug: string
 ): Promise<GuestRecord | null> {
   const normalizedSlug = slug.trim().toLowerCase();
@@ -250,7 +246,7 @@ export async function trackGuestOpen(
   return updated;
 }
 
-export async function submitGuestRsvp(input: {
+async function submitGuestRsvpInternal(input: {
   slug: string;
   attending: boolean;
   attendingCount: number;
@@ -304,7 +300,7 @@ export async function submitGuestRsvp(input: {
   return updated;
 }
 
-export async function createOrUpdateGuest(input: {
+async function createOrUpdateGuestInternal(input: {
   slug: string;
   displayName: string;
   side: GuestSide;
@@ -327,6 +323,8 @@ export async function createOrUpdateGuest(input: {
     (input.side === "bride" ? "Bride's Side" : "Groom's Side");
 
   if (isGoogleSheetsConnected()) {
+    const existing = await resolveRemoteGuestEndpoint(normalizedSlug);
+    if (existing && existing.guest.side !== input.side) throw new Error("That invitation slug belongs to the other family. Choose a unique slug.");
     const targetUrl = getEndpointForSide(input.side);
     if (!targetUrl) {
       throw new Error(`No Google Script URL configured for ${input.side} side.`);
@@ -347,6 +345,7 @@ export async function createOrUpdateGuest(input: {
 
   if (idx >= 0) {
     const existing = normalizeGuest(guests[idx]);
+    if (existing.side !== input.side) throw new Error("That invitation slug belongs to the other family. Choose a unique slug.");
     const updated: GuestRecord = {
       ...existing,
       displayName: input.displayName.trim(),
@@ -412,4 +411,16 @@ export function computeDashboardSummary(guests: GuestRecord[]): DashboardSummary
       brideSideHouseholds: 0,
     }
   );
+}
+
+export function trackGuestOpen(...args: Parameters<typeof trackGuestOpenInternal>): ReturnType<typeof trackGuestOpenInternal> {
+  return serializeLocal(() => trackGuestOpenInternal(...args));
+}
+
+export function submitGuestRsvp(...args: Parameters<typeof submitGuestRsvpInternal>): ReturnType<typeof submitGuestRsvpInternal> {
+  return serializeLocal(() => submitGuestRsvpInternal(...args));
+}
+
+export function createOrUpdateGuest(...args: Parameters<typeof createOrUpdateGuestInternal>): ReturnType<typeof createOrUpdateGuestInternal> {
+  return serializeLocal(() => createOrUpdateGuestInternal(...args));
 }

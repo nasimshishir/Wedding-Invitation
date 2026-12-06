@@ -15,6 +15,7 @@ export interface GuestRecord {
   message: string;
   phone: string;
   addedBy?: string;
+  inviteToken?: string;
 }
 
 export interface DashboardSummary {

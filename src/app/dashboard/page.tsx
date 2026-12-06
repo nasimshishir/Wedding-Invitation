@@ -141,10 +141,9 @@ export default function DashboardPage() {
   }, [data, search, sideFilter, statusFilter]);
 
   function getInviteUrl(slug: string): string {
-    if (typeof window !== "undefined") {
-      return `${window.location.origin}/invite/${slug}`;
-    }
-    return `/invite/${slug}`;
+    const token = data?.guests.find((guest) => guest.slug === slug)?.inviteToken;
+    const path = `/invite/${slug}${token ? `?token=${encodeURIComponent(token)}` : ""}`;
+    return typeof window !== "undefined" ? `${window.location.origin}${path}` : path;
   }
 
   async function copyText(key: string, text: string) {
@@ -661,7 +660,7 @@ export default function DashboardPage() {
                         </button>
 
                         <Link
-                          href={`/invite/${g.slug}`}
+                          href={inviteUrl}
                           target="_blank"
                           className="inline-flex items-center justify-center rounded-full border border-champagne-300 bg-ivory-50 p-1.5 text-champagne-700 hover:bg-champagne-300/30"
                           title="Open guest card"

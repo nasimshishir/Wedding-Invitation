@@ -26,3 +26,6 @@ pnpm-debug.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Isolated local invitation previews
+/.next-*/

@@ -18,10 +18,11 @@ import type { GuestRecord } from "@/types/guest";
 
 interface RsvpSectionProps {
   guest: GuestRecord;
+  accessToken: string;
   onUpdated: (updated: GuestRecord) => void;
 }
 
-export function RsvpSection({ guest, onUpdated }: RsvpSectionProps) {
+export function RsvpSection({ guest, onUpdated, accessToken }: RsvpSectionProps) {
   const alreadyResponded =
     guest.status === "Attending" || guest.status === "Declined";
 
@@ -49,6 +50,7 @@ export function RsvpSection({ guest, onUpdated }: RsvpSectionProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           slug: guest.slug,
+          token: accessToken,
           attending,
           attendingCount: attending ? attendingCount : 0,
           phone,

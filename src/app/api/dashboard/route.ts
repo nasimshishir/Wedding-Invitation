@@ -5,30 +5,16 @@ import {
   isGoogleSheetsConnected,
   listGuests,
 } from "@/lib/guest-store";
+import { authorizeDashboard } from "@/lib/dashboard-access";
+import { inviteToken } from "@/lib/invite-access";
 import type { GuestSide } from "@/types/guest";
 
-type PortalRole = "groom" | "bride" | "all";
-
-function resolvePortalRole(request: Request): PortalRole | null {
-  const provided = (request.headers.get("x-host-passcode") ?? "").trim();
-  if (!provided) return null;
-
-  const groomPass = (process.env.GROOM_PASSCODE ?? "groom2026").trim();
-  const bridePass = (process.env.BRIDE_PASSCODE ?? "bride2026").trim();
-  const hostPass = (process.env.HOST_PASSCODE ?? "nikah2026").trim();
-
-  if (groomPass && provided === groomPass) return "groom";
-  if (bridePass && provided === bridePass) return "bride";
-  if (hostPass && provided === hostPass) return "all";
-  return null;
-}
-
 export async function GET(request: Request) {
-  const role = resolvePortalRole(request);
+  const { role, limited } = authorizeDashboard(request);
   if (!role) {
     return NextResponse.json(
-      { ok: false, error: "Invalid passcode" },
-      { status: 401 }
+      { ok: false, error: limited ? "Too many attempts. Please try again later." : "Invalid passcode" },
+      { status: limited ? 429 : 401 }
     );
   }
 
@@ -41,7 +27,7 @@ export async function GET(request: Request) {
       ok: true,
       role,
       mode: isGoogleSheetsConnected() ? "google-sheets" : "local-demo",
-      guests,
+      guests: guests.map((guest) => ({ ...guest, inviteToken: inviteToken(guest.slug) })),
       summary,
     });
   } catch (error) {
@@ -54,11 +40,11 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const role = resolvePortalRole(request);
+  const { role, limited } = authorizeDashboard(request);
   if (!role) {
     return NextResponse.json(
-      { ok: false, error: "Invalid passcode" },
-      { status: 401 }
+      { ok: false, error: limited ? "Too many attempts. Please try again later." : "Invalid passcode" },
+      { status: limited ? 429 : 401 }
     );
   }
 
@@ -70,7 +56,7 @@ export async function POST(request: Request) {
       maxSeats?: number;
     };
 
-    if (!body.slug || !body.displayName) {
+    if (typeof body.slug !== "string" || typeof body.displayName !== "string" || !body.slug.trim() || !body.displayName.trim() || body.slug.length > 100 || body.displayName.length > 200 || (body.maxSeats !== undefined && (!Number.isInteger(body.maxSeats) || body.maxSeats < 1 || body.maxSeats > 20))) {
       return NextResponse.json(
         { ok: false, error: "Slug and display name are required" },
         { status: 400 }

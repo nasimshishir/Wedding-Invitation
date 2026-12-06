@@ -3,6 +3,8 @@ import { WEDDING_CONFIG } from "@/config/wedding";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+  referrer: "no-referrer",
   title: `${WEDDING_CONFIG.couple.groomFirstName} & ${WEDDING_CONFIG.couple.brideFirstName} — Wedding Invitation`,
   description: `Join us for the Nikah & Mutual Wedding Reception on ${WEDDING_CONFIG.event.dateDisplay} at ${WEDDING_CONFIG.event.venueName}.`,
 };

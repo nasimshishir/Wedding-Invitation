@@ -21,14 +21,14 @@ export function InteractiveBlessings({
 }: {
   coupleNames: string;
 }) {
-  const [blessingCount, setBlessingCount] = useState(24);
+
   const [selectedDua, setSelectedDua] = useState<string>(PRESET_DUAS[0]);
   const [lights, setLights] = useState<FloatingLight[]>([]);
   const [sentNote, setSentNote] = useState(false);
 
   function sendBlessing(label: string) {
     setSelectedDua(label);
-    setBlessingCount((c) => c + 1);
+
     setSentNote(true);
 
     const id = Date.now() + Math.random();
@@ -49,7 +49,7 @@ export function InteractiveBlessings({
         Offer a Dua for {coupleNames}
       </h3>
       <p className="mx-auto mt-1.5 max-w-md text-xs text-espresso-500">
-        Tap a blessing below to send a lantern of dua for their new home
+        Tap a dua to light up this page with your wishes for their new home
         together.
       </p>
 
@@ -97,7 +97,7 @@ export function InteractiveBlessings({
           className="inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-champagne-600 via-champagne-500 to-champagne-600 px-7 py-3 text-xs font-semibold tracking-[0.18em] text-ivory-50 uppercase shadow-md transition-transform active:scale-95 hover:brightness-105"
         >
           <Heart className="h-4 w-4 fill-current" />
-          Send Blessing ({blessingCount})
+          {sentNote ? "Ameen — May They Be Blessed" : "Offer a Blessing"}
         </button>
       </div>
     </div>

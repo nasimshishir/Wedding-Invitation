@@ -18,6 +18,7 @@ import {
   Users,
   Utensils,
 } from "lucide-react";
+import { calendarTimestamp } from "@/lib/calendar";
 import { WEDDING_CONFIG } from "@/config/wedding";
 import type { GuestRecord } from "@/types/guest";
 import { SoundTogglePill, useAmbientChime } from "./AmbientChime";
@@ -34,12 +35,8 @@ import { RsvpSection } from "./RsvpSection";
 import { ScratchRevealCard } from "./ScratchRevealCard";
 
 function buildGoogleCalendarUrl(): string {
-  const start = WEDDING_CONFIG.event.startIso
-    .replace(/[-:]/g, "")
-    .replace(/\+\d{2}:\d{2}$/, "");
-  const end = WEDDING_CONFIG.event.endIso
-    .replace(/[-:]/g, "")
-    .replace(/\+\d{2}:\d{2}$/, "");
+  const start = calendarTimestamp(WEDDING_CONFIG.event.startIso);
+  const end = calendarTimestamp(WEDDING_CONFIG.event.endIso);
   const title = encodeURIComponent(
     `${WEDDING_CONFIG.couple.groomFirstName} & ${WEDDING_CONFIG.couple.brideFirstName} — ${WEDDING_CONFIG.event.title}`
   );
@@ -54,8 +51,6 @@ function buildGoogleCalendarUrl(): string {
 }
 
 function downloadIcsFile() {
-  const formatUtc = (iso: string) =>
-    new Date(iso).toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
 
   const content = [
     "BEGIN:VCALENDAR",
@@ -63,9 +58,9 @@ function downloadIcsFile() {
     "PRODID:-//Wedding Invitation//EN",
     "BEGIN:VEVENT",
     `UID:${Date.now()}@wedding-invitation`,
-    `DTSTAMP:${formatUtc(new Date().toISOString())}`,
-    `DTSTART:${formatUtc(WEDDING_CONFIG.event.startIso)}`,
-    `DTEND:${formatUtc(WEDDING_CONFIG.event.endIso)}`,
+    `DTSTAMP:${calendarTimestamp(new Date().toISOString())}`,
+    `DTSTART:${calendarTimestamp(WEDDING_CONFIG.event.startIso)}`,
+    `DTEND:${calendarTimestamp(WEDDING_CONFIG.event.endIso)}`,
     `SUMMARY:${WEDDING_CONFIG.couple.groomFirstName} & ${WEDDING_CONFIG.couple.brideFirstName} — ${WEDDING_CONFIG.event.title}`,
     `LOCATION:${WEDDING_CONFIG.event.venueName}, ${WEDDING_CONFIG.event.venueAddressLine1}`,
     "DESCRIPTION:Single-day celebration featuring the Sacred Nikah Ceremony followed by our Joint Wedding Reception & Dinner.",
@@ -107,9 +102,11 @@ type SuiteTab = "schedule" | "venue" | "attire";
 export function InvitationCard({
   initialGuest,
   previewMode = false,
+  accessToken = "",
 }: {
   initialGuest: GuestRecord;
   previewMode?: boolean;
+  accessToken?: string;
 }) {
   const [guest, setGuest] = useState<GuestRecord>(initialGuest);
   const [gateOpen, setGateOpen] = useState(false);
@@ -138,15 +135,15 @@ export function InvitationCard({
     ? WEDDING_CONFIG.couple.groomFullName
     : WEDDING_CONFIG.couple.brideFullName;
 
-  // Record "Opened" status immediately when a guest loads their personal link
+  // Record an open only after the guest opens the seal.
   useEffect(() => {
-    if (previewMode || trackedRef.current) return;
+    if (!gateOpen || previewMode || trackedRef.current) return;
     trackedRef.current = true;
 
     fetch("/api/track-open", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ slug: guest.slug }),
+      body: JSON.stringify({ slug: guest.slug, token: accessToken }),
       keepalive: true,
     })
       .then((res) => (res.ok ? res.json() : null))
@@ -158,7 +155,7 @@ export function InvitationCard({
       .catch(() => {
         // Silent fail so guest viewing is never interrupted
       });
-  }, [guest.slug, previewMode]);
+  }, [guest.slug, previewMode, gateOpen, accessToken]);
 
   const activeSwatch =
     WEDDING_CONFIG.dressCode.swatches[selectedSwatchIdx] ??
@@ -710,7 +707,7 @@ export function InvitationCard({
 
         {/* Personalized RSVP */}
         <div className="mt-8">
-          <RsvpSection guest={guest} onUpdated={setGuest} />
+          <RsvpSection accessToken={accessToken} guest={guest} onUpdated={setGuest} />
         </div>
 
         {/* Side-Specific Family Coordinator Footer */}
