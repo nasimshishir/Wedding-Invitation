@@ -13,12 +13,4 @@
 .page .openButton:focus, .page .openButton:focus-visible, .page .openButton:active { outline:none !important; box-shadow:none; }
 .page .openButton:focus-visible { filter:brightness(1.1); }
 
-.depthScene{position:relative;perspective:1200px;padding:30px 28px 42px;background:var(--paper);isolation:isolate;touch-action:pan-y}
-.depthCard{position:relative;aspect-ratio:1024/576;transform-style:preserve-3d;will-change:transform;box-shadow:0 24px 42px -12px #29251b70,0 4px 9px #29251b30;background:#736d5f}
-.depthCard .depthBacking{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.32;filter:blur(9px);transform:translateZ(-24px) scale(1.025);pointer-events:none}
-.depthPhoto{position:absolute;inset:0;overflow:hidden;transform:translateZ(20px);outline:1px solid #f5eedb55;outline-offset:-1px;backface-visibility:hidden;background:#736d5f}
-.depthPhoto img{object-fit:cover;object-position:50% 47%;will-change:transform;pointer-events:none}
-@media(max-width:600px){.depthScene{padding:18px 14px 30px;perspective:850px}.depthCard{aspect-ratio:390/250;box-shadow:0 19px 27px -10px #29251b65,0 3px 7px #29251b25}.depthPhoto{transform:translateZ(12px)}}
-@media(prefers-reduced-motion:reduce){.depthCard,.depthPhoto img{will-change:auto}.depthPhoto{transform:none}.depthCard .depthBacking{display:none}}
-
 .interactivePhoto{box-shadow:0 12px 24px -13px #211c146b;transform-style:preserve-3d;backface-visibility:hidden}.portraitScene,.galleryScene,.footer{perspective:1100px}.gallery>div:nth-child(1){transform:translateY(-9px)}.gallery>div:nth-child(3){transform:translateY(9px)}.still .interactivePhoto{transform:none!important}.still .gallery>div{transform:none!important}

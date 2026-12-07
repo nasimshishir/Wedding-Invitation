@@ -188,3 +188,19 @@ readings remain in memory on the device and are not stored or transmitted.
 Regression tests cover calibration, portrait/landscape rotation, angle wrap,
 bounded movement, denied/blocked access, and unavailable or insecure contexts.
 A real phone tilt check is still required for device-specific acceptance.
+
+## Supplied depth map for the first couple photograph
+
+The couple-spinning photo before Reception Venue now uses the supplied
+`IMG_7601-depth-grayscale-4096x2731.png` as depth data. A WebGL renderer traces
+the depth image and reprojects photograph pixels according to their distance.
+Its rectangular frame has no CSS rotation or whole-image tilt. The existing
+phone-motion permission, calibration, pointer and scroll input drive the view.
+
+Photo and depth textures share identical 1800×1200 dimensions and UV crop.
+Movement is deliberately bounded to reduce stretching at silhouettes: the
+single source photo does not contain the background hidden behind the couple.
+The original photo appears if WebGL or either texture fails, during context
+loss, or when reduced motion is enabled. Drawing is capped around 30 fps,
+limited to visible scenes, and textures/buffers/listeners are cleaned up.
+Other photographs retain their existing effects until matching maps are supplied.

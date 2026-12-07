@@ -1,0 +1,2 @@
+{'groom torso': -23, 'bride veil': -20, 'distant column': 4, 'left architecture': -3}
+Pixel shifts between the final opposite-pointer captures (same fixed frame).

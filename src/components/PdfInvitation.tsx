@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowDown, ArrowLeft, ArrowRight, CalendarDays, MapPin, Phone, RotateCcw, X } from "lucide-react";
+import { DepthMappedPhoto } from "./DepthMappedPhoto";
 import { PhotoMotionProvider, PhotoMotionInvitation, usePhotoMotion, usePhotoPlane } from "./PhotoMotion";
 import styles from "./PdfInvitation.module.css";
 
@@ -38,23 +39,6 @@ function Photo({ name, alt, className = "", still }: { name: string; alt: string
 function SceneBackground() {
   const plane = usePhotoPlane(18, true);
   return <motion.img className={styles.sceneBackground} src={asset("flowers")} alt="" style={{ x: plane.x, y: plane.y, scale: 1.13 }} />;
-}
-
-function DepthPortrait({ still }: { still: boolean }) {
-  const ref = useRef<HTMLElement>(null);
-  const plane = usePhotoPlane(12);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const scrollTilt = useTransform(scrollYProgress, [0, 0.5, 1], [6, 0, -6]);
-  const rotateX = useTransform([plane.rotateX, scrollTilt], ([pointer, scroll]) => Number(pointer) + Number(scroll));
-  const photoY = useTransform(scrollYProgress, [0, 1], ["-2%", "2%"]);
-  return <section ref={ref} className={styles.depthScene} aria-label="A moment in three dimensions">
-    <motion.div className={styles.depthCard} style={{ rotateX: still ? 0 : rotateX, rotateY: plane.rotateY }}>
-      <img className={styles.depthBacking} src={asset("celebration")} alt="" aria-hidden="true" loading="lazy" />
-      <div className={styles.depthPhoto}>
-        <motion.img src={asset("celebration")} alt="Mahadi holding Fahmida’s hand as she turns in her bridal attire" loading="lazy" style={{ x: plane.x, y: still ? 0 : photoY, scale: still ? 1 : 1.08 }} />
-      </div>
-    </motion.div>
-  </section>;
 }
 
 function downloadCalendar() {
@@ -145,7 +129,7 @@ function PdfInvitationScenes() {
           <Reveal still={still} className={styles.family}><h2>Fahmida Islam</h2><p>Youngest daughter of</p><p>Iftikhar Islam &amp; Noorjahan Begum</p></Reveal>
         </section>
 
-        <DepthPortrait still={still} />
+        <DepthMappedPhoto />
 
         <section id="venue" className={styles.venue}>
           <Reveal still={still}><h2>Reception Venue</h2><p className={styles.venueName}>Cumilla Stadium Convention Center</p><p className={styles.address}>Beside Eidgah &amp; Stadium Swimming<br className={styles.desktopBreak} /> Pool Complex, Cumilla-3500</p><a href={maps} target="_blank" rel="noreferrer" className={styles.textLink}><MapPin size={16} /> View location</a></Reveal>
