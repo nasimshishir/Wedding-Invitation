@@ -39,9 +39,18 @@ export default function HomePage() {
           <BotanicalDivider className="my-6 w-full" />
 
           <p className="max-w-md text-sm leading-relaxed text-espresso-500">
-            This wedding uses personalized invitation links for each household.
-            Please open the custom link sent to you via WhatsApp or message.
+            Explore the original bride’s-side and groom’s-side invitations and
+            the three newer designs below. All are sample previews.
           </p>
+
+          <div className="mt-7 grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
+            <Link href="/sample-1/groom" className="inline-flex items-center justify-center gap-2 rounded-full border border-champagne-400/70 bg-ivory-100 px-5 py-3 text-sm text-espresso-900 transition hover:bg-champagne-300/30">
+              Original · Groom’s Side <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link href="/sample-1/bride" className="inline-flex items-center justify-center gap-2 rounded-full border border-champagne-400/70 bg-ivory-100 px-5 py-3 text-sm text-espresso-900 transition hover:bg-champagne-300/30">
+              Original · Bride’s Side <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
 
           <Link href="/sample-2" className="mt-7 inline-flex items-center gap-3 rounded-full border border-[#6d2431]/30 bg-[#530c20] px-6 py-3 text-sm text-[#f7f3ee] transition hover:opacity-90">
             Sample 2 · The Burgundy Garden <ArrowRight className="h-4 w-4" />

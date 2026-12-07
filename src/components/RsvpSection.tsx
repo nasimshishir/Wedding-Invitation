@@ -17,12 +17,13 @@ import { WEDDING_CONFIG } from "@/config/wedding";
 import type { GuestRecord } from "@/types/guest";
 
 interface RsvpSectionProps {
+  previewMode?: boolean;
   guest: GuestRecord;
   accessToken: string;
   onUpdated: (updated: GuestRecord) => void;
 }
 
-export function RsvpSection({ guest, onUpdated, accessToken }: RsvpSectionProps) {
+export function RsvpSection({ guest, onUpdated, accessToken, previewMode = false }: RsvpSectionProps) {
   const alreadyResponded =
     guest.status === "Attending" || guest.status === "Declined";
 
@@ -45,6 +46,14 @@ export function RsvpSection({ guest, onUpdated, accessToken }: RsvpSectionProps)
     setError(null);
 
     try {
+      if (previewMode) {
+        onUpdated({ ...guest, status: attending ? "Attending" : "Declined",
+          attendingCount: attending ? attendingCount : 0, phone, message,
+          respondedAt: new Date().toISOString() });
+        setIsEditing(false);
+        setJustSubmitted(true);
+        return;
+      }
       const res = await fetch("/api/rsvp", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -113,6 +122,8 @@ export function RsvpSection({ guest, onUpdated, accessToken }: RsvpSectionProps)
           </span>
         </div>
       </div>
+
+      {previewMode && <p role="note" className="mt-4 text-center text-sm text-espresso-500">Sample preview only. Responses stay on this page and are not sent or saved.</p>}
 
       {!isEditing && alreadyResponded ? (
         <motion.div

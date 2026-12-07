@@ -707,7 +707,7 @@ export function InvitationCard({
 
         {/* Personalized RSVP */}
         <div className="mt-8">
-          <RsvpSection accessToken={accessToken} guest={guest} onUpdated={setGuest} />
+          <RsvpSection previewMode={previewMode} accessToken={accessToken} guest={guest} onUpdated={setGuest} />
         </div>
 
         {/* Side-Specific Family Coordinator Footer */}

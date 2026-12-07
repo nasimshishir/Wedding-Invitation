@@ -130,3 +130,11 @@ Artwork provenance is in `public/sample-4/reference/SOURCES.md`. The cover image
 was edited only to personalize the central initials to Z & A, preserving alpha.
 To avoid collisions between local previews, set `WEDDING_BUILD_DIR` to an isolated
 `.next-*` directory when starting an additional Next.js development server.
+
+## Original bride and groom previews
+
+Public previews are available at `/sample-1/groom` and `/sample-1/bride`,
+and linked on the production homepage. They reuse the original invitation
+with synthetic sample guest details. Opening is not tracked; RSVP changes
+are local to the page and never submitted or saved. Private `/invite/[slug]`
+routes continue to require signed links in production.
