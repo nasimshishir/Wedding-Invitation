@@ -40,7 +40,7 @@ export default function HomePage() {
 
           <p className="max-w-md text-sm leading-relaxed text-espresso-500">
             Explore the original bride’s-side and groom’s-side invitations and
-            the three newer designs below. All are sample previews.
+            the newer designs below. All are sample previews.
           </p>
 
           <div className="mt-7 grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
@@ -62,6 +62,10 @@ export default function HomePage() {
 
           <Link href="/sample-4" className="mt-3 inline-flex items-center gap-3 rounded-full border border-[#8e9a80]/50 bg-[#e4e8dc] px-6 py-3 text-sm text-[#364a39] transition hover:opacity-90">
             Sample 4 · Sage Embroidery <ArrowRight className="h-4 w-4" />
+          </Link>
+
+          <Link href="/sample-5" className="mt-3 inline-flex items-center gap-3 rounded-full border border-[#756d56]/40 bg-[#cfc3ac] px-6 py-3 text-sm text-[#302e25] transition hover:opacity-90">
+            Sample 5 · Mahadi &amp; Fahmida <ArrowRight className="h-4 w-4" />
           </Link>
 
           {/* Demo & Host Quick Links */}

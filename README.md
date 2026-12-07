@@ -138,3 +138,17 @@ and linked on the production homepage. They reuse the original invitation
 with synthetic sample guest details. Opening is not tracked; RSVP changes
 are local to the page and never submitted or saved. Private `/invite/[slug]`
 routes continue to require signed links in production.
+
+## Fifth sample — Mahadi & Fahmida
+
+Open `/sample-5` for the invitation converted from the supplied
+`Add a subheading.pdf`. It keeps the original sepia flower photography, taupe
+paper colour, couple and family names, venue, 26 December 2026 date, programme,
+dress code, parking and contact. The full Bismillah replaces the PDF’s incomplete
+Arabic heading. Photos are extracted assets, not a screenshot of the PDF.
+
+The page adds a photo-panel opening, hero zoom, gentle photo parallax, scroll
+reveals, a keyboard-accessible photo viewer, map search and local ICS download
+(1:30–5 PM Bangladesh time). Motion can be paused; reduced-motion preferences
+are respected. The mobile layout reflows the two programme columns for reading.
+No guest tracking or RSVP is included. Earlier samples are preserved.
