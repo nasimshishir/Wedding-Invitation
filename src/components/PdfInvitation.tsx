@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform, useMotionValue, useSpring } from "framer-motion";
 import { ArrowDown, ArrowLeft, ArrowRight, CalendarDays, MapPin, Phone, RotateCcw, X } from "lucide-react";
 import styles from "./PdfInvitation.module.css";
 
@@ -27,6 +27,33 @@ function Photo({ name, alt, className = "", still }: { name: string; alt: string
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], ["-4%", "4%"]);
   return <div ref={ref} className={`${styles.photo} ${className}`}><motion.img src={asset(name)} alt={alt} style={{ y: still ? 0 : y, scale: still ? 1 : 1.1 }} loading="lazy" /></div>;
+}
+
+function DepthPortrait({ still }: { still: boolean }) {
+  const ref = useRef<HTMLElement>(null);
+  const pointerX = useMotionValue(0);
+  const pointerY = useMotionValue(0);
+  const tiltX = useSpring(pointerX, { stiffness: 95, damping: 22 });
+  const tiltY = useSpring(pointerY, { stiffness: 95, damping: 22 });
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const scrollTilt = useTransform(scrollYProgress, [0, 0.5, 1], [6, 0, -6]);
+  const rotateX = useTransform([tiltX, scrollTilt], ([pointer, scroll]) => Number(pointer) + Number(scroll));
+  const photoY = useTransform(scrollYProgress, [0, 1], ["-2%", "2%"]);
+  function resetTilt() { pointerX.set(0); pointerY.set(0); }
+  return <section ref={ref} className={styles.depthScene} aria-label="A moment in three dimensions"
+    onPointerMove={event => {
+      if (still || event.pointerType !== "mouse") return;
+      const box = event.currentTarget.getBoundingClientRect();
+      pointerX.set(-((event.clientY - box.top) / box.height - 0.5) * 7);
+      pointerY.set(((event.clientX - box.left) / box.width - 0.5) * 9);
+    }} onPointerLeave={resetTilt} onPointerCancel={resetTilt}>
+    <motion.div className={styles.depthCard} style={{ rotateX: still ? 0 : rotateX, rotateY: still ? 0 : tiltY }}>
+      <img className={styles.depthBacking} src={asset("celebration")} alt="" aria-hidden="true" loading="lazy" />
+      <div className={styles.depthPhoto}>
+        <motion.img src={asset("celebration")} alt="Mahadi holding Fahmida’s hand as she turns in her bridal attire" loading="lazy" style={{ y: still ? 0 : photoY, scale: still ? 1 : 1.05 }} />
+      </div>
+    </motion.div>
+  </section>;
 }
 
 function downloadCalendar() {
@@ -105,7 +132,7 @@ export function PdfInvitation() {
           <Reveal still={still} className={styles.family}><h2>Fahmida Islam</h2><p>Youngest daughter of</p><p>Iftikhar Islam &amp; Noorjahan Begum</p></Reveal>
         </section>
 
-        <Photo name="celebration" alt="Mahadi holding Fahmida’s hand as she turns in her bridal attire" className={styles.celebration} still={still} />
+        <DepthPortrait still={still} />
 
         <section id="venue" className={styles.venue}>
           <Reveal still={still}><h2>Reception Venue</h2><p className={styles.venueName}>Cumilla Stadium Convention Center</p><p className={styles.address}>Beside Eidgah &amp; Stadium Swimming<br className={styles.desktopBreak} /> Pool Complex, Cumilla-3500</p><a href={maps} target="_blank" rel="noreferrer" className={styles.textLink}><MapPin size={16} /> View location</a></Reveal>

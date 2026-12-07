@@ -164,3 +164,8 @@ Samples with existing ambient audio use one labelled **Play music / Stop music**
 button. There is no separate animation play button; decorative motion is automatic
 and respects reduced-motion preferences. Stopping music cancels audible and
 scheduled notes immediately. Samples without audio do not show a music control.
+
+Sample 5’s main couple photo has a raised perspective frame. Mouse movement
+gently tilts it on desktop; scrolling supplies depth motion on touch devices.
+The original image and colours are retained. Reduced-motion preferences disable
+the tilt and parallax.
