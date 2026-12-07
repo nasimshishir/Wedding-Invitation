@@ -69,7 +69,7 @@ export function EmbroideredReferenceInvitation() {
       <div className={styles.coverCanvas}>
         <motion.div className={styles.leftDoor} initial={false} animate={stage === "opening" ? { rotateY: -110, x: "-15%" } : { rotateY: 0, x: 0 }} transition={{ duration: reduced ? 0 : 1.35, ease: [0.22, 1, 0.36, 1] }}><img src={art("cover-left.png")} alt="" /></motion.div>
         <motion.div className={styles.rightDoor} initial={false} animate={stage === "opening" ? { rotateY: 110, x: "15%", opacity: 0 } : { rotateY: 0, x: 0, opacity: 1 }} transition={{ duration: reduced ? 0 : 1.35, ease: [0.22, 1, 0.36, 1] }}><img src={art("cover-personalized.png")} alt="Sage linen cover with an ivory and gold Z and A monogram" /></motion.div>
-        <motion.button autoFocus type="button" aria-label="Tap to open the invitation" className={styles.openButton} onClick={() => setStage("opening")} disabled={stage === "opening"} animate={{ opacity: stage === "opening" ? 0 : 1 }}><span>Tap to open</span></motion.button>
+        <motion.button type="button" aria-label="Tap to open the invitation" className={styles.openButton} onClick={() => setStage("opening")} disabled={stage === "opening"} animate={{ opacity: stage === "opening" ? 0 : 1 }}><span>Tap to open</span></motion.button>
       </div>
     </motion.div>}</AnimatePresence>
 

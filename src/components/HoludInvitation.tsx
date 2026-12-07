@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { CalendarPlus, ChevronDown, MapPin, Pause, Play, RotateCcw, Volume2, VolumeX } from "lucide-react";
+import { CalendarPlus, ChevronDown, MapPin, RotateCcw } from "lucide-react";
 import { WEDDING_CONFIG as wedding } from "@/config/wedding";
 import { calendarTimestamp } from "@/lib/calendar";
-import { useAmbientChime } from "./AmbientChime";
+import { MusicControl, useAmbientChime } from "./AmbientChime";
 import envelope from "./CinematicInvitation.module.css";
+import { BreakingSeal } from "./BreakingSeal";
 import styles from "./HoludInvitation.module.css";
 
 const art = (name: string) => `/sample-3/${name}`;
@@ -41,8 +42,7 @@ function Countdown() {
 }
 
 export function HoludInvitation() {
-  const [stage, setStage] = useState<"sealed" | "opening" | "open">("sealed");
-  const [paused, setPaused] = useState(false);
+  const [stage, setStage] = useState<"sealed" | "breaking" | "opening" | "open">("sealed");
   const reduced = useReducedMotion();
   const audio = useAmbientChime();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -53,20 +53,20 @@ export function HoludInvitation() {
     return () => { document.body.style.overflow = previous; };
   }, [opened]);
   useEffect(() => {
-    if (stage !== "opening") return;
-    const timer = setTimeout(() => setStage("open"), reduced ? 100 : 1500);
+    if (stage !== "breaking" && stage !== "opening") return;
+    const timer = setTimeout(() => setStage(stage === "breaking" ? "opening" : "open"), reduced ? 50 : stage === "breaking" ? 450 : 1500);
     return () => clearTimeout(timer);
   }, [stage, reduced]);
   useEffect(() => { if (opened) heading.current?.focus({ preventScroll: true }); }, [opened]);
 
-  function open() { if (stage !== "sealed") return; audio.start(); setStage("opening"); }
+  function open() { if (stage !== "sealed") return; audio.start(); setStage("breaking"); }
   function replay() { audio.stop(); setStage("sealed"); window.scrollTo({ top: 0, behavior: "instant" }); }
   const date = new Date(wedding.event.startIso);
   const day = date.toLocaleDateString("en-GB", { day: "2-digit", timeZone: "Asia/Dhaka" });
   const month = date.toLocaleDateString("en-GB", { month: "long", timeZone: "Asia/Dhaka" });
   const calendar = `https://calendar.google.com/calendar/render?${new URLSearchParams({ action: "TEMPLATE", text: `${couple} — Gaye Holud`, dates: `${calendarTimestamp(wedding.event.startIso)}/${calendarTimestamp(wedding.event.endIso)}`, location: `${wedding.event.venueName}, ${wedding.event.venueAddressLine1}`, details: "Join our families for an evening of colour, love and celebration." })}`;
 
-  return <div className={`${styles.page} ${paused || reduced ? styles.paused : ""}`}>
+  return <div className={`${styles.page} ${reduced ? styles.paused : ""}`}>
     <div className={styles.card}>
       <AnimatePresence>{!opened && <motion.div className={envelope.envelope} role="dialog" aria-modal="true" aria-label="Open your Holud invitation" exit={{ opacity: 0 }} transition={{ duration: 0.4 }}>
         <div className={envelope.paperBacking} />
@@ -76,8 +76,8 @@ export function HoludInvitation() {
           { name: "bottom-flap.webp", className: envelope.bottomFlap, to: { y: "110%", opacity: 0 } },
           { name: "envelope-top.webp", className: envelope.topFlap, to: { rotateX: 180, opacity: 0 } },
         ].map(flap => <motion.img key={flap.name} className={flap.className} src={`/sample-2/${flap.name}`} alt="" initial={false} animate={stage === "opening" ? flap.to : { x: 0, y: 0, rotateX: 0, opacity: 1 }} transition={{ duration: reduced ? 0 : 1.15 }} />)}
-        <motion.button type="button" autoFocus className={`${envelope.sealButton} ${styles.seal}`} aria-label="Open Holud invitation" disabled={stage === "opening"} onClick={open} animate={{ opacity: stage === "opening" ? 0 : 1, scale: stage === "opening" ? 1.1 : 1 }}>
-          <img src={art("gold-seal.png")} alt="Golden floral wax seal" /><span>Click to Open</span>
+        <motion.button type="button" className={`${envelope.sealButton} ${styles.seal}`} aria-label="Open Holud invitation" disabled={stage !== "sealed"} onClick={open} animate={{ opacity: stage === "opening" ? 0 : 1, scale: 1 }}>
+          <BreakingSeal breaking={stage !== "sealed"}><img src={art("gold-seal.png")} alt="Golden floral wax seal" /></BreakingSeal><span>Click to Open</span>
         </motion.button>
       </motion.div>}</AnimatePresence>
 
@@ -145,7 +145,7 @@ export function HoludInvitation() {
           <button className={styles.replay} type="button" onClick={replay}><RotateCcw size={13} /> Open the envelope again</button>
         </section>
       </main>
-      {opened && <div className={styles.controls}><button type="button" onClick={audio.toggle} aria-pressed={audio.isPlaying} aria-label={audio.isPlaying?"Mute music":"Play music"}>{audio.isPlaying?<Volume2 size={20}/>:<VolumeX size={20}/>}</button><button type="button" onClick={()=>setPaused(!paused)} aria-pressed={!paused} aria-label={paused?"Play animation":"Pause animation"}>{paused?<Play size={17}/>:<Pause size={17}/>}</button></div>}
+      {opened && <MusicControl isPlaying={audio.isPlaying} onToggle={audio.toggle} tone="gold" />}
     </div>
   </div>;
 }

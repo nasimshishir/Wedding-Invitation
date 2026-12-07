@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { BreakingSeal } from "./BreakingSeal";
 import { Sparkles } from "lucide-react";
 import { WEDDING_CONFIG } from "@/config/wedding";
 import { BotanicalDivider, FloralCorner, WaxSealMonogram } from "./FloralArt";
@@ -21,7 +22,17 @@ export function GatefoldCover({
   onOpen,
   onStartAudio,
 }: GatefoldCoverProps) {
-  const [stage, setStage] = useState<"closed" | "opening">("closed");
+  const [stage, setStage] = useState<"closed" | "breaking" | "opening">("closed");
+
+  const reduced = useReducedMotion();
+  useEffect(() => {
+    if (stage === "closed") return;
+    const timer = setTimeout(() => {
+      if (stage === "breaking") setStage("opening");
+      else onOpen();
+    }, reduced ? 50 : stage === "breaking" ? 450 : 1180);
+    return () => clearTimeout(timer);
+  }, [stage, reduced, onOpen]);
 
   if (isOpen) return null;
 
@@ -31,10 +42,7 @@ export function GatefoldCover({
       navigator.vibrate(18);
     }
     onStartAudio();
-    setStage("opening");
-    setTimeout(() => {
-      onOpen();
-    }, 1180);
+    setStage("breaking");
   }
 
   const isOpening = stage === "opening";
@@ -147,12 +155,13 @@ export function GatefoldCover({
           <button
             type="button"
             onClick={handleOpen}
+            disabled={stage !== "closed"}
             aria-label="Tap seal to open invitation"
             className="group flex flex-col items-center gap-5 focus:outline-none"
           >
-            <div className="transition-transform duration-300 ease-out group-hover:scale-105 group-active:scale-95">
+            <BreakingSeal breaking={stage !== "closed"}>
               <WaxSealMonogram monogram={WEDDING_CONFIG.couple.monogram} />
-            </div>
+            </BreakingSeal>
 
             <span className="inline-flex items-center justify-center rounded-full border border-champagne-500/75 bg-ivory-50/95 px-7 py-2.5 text-xs font-semibold tracking-[0.2em] text-champagne-700 uppercase shadow-sm transition-colors duration-200 group-hover:bg-champagne-500 group-hover:text-ivory-50">
               Tap Seal to Open

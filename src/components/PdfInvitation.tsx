@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { ArrowDown, ArrowLeft, ArrowRight, CalendarDays, MapPin, Pause, Phone, Play, RotateCcw, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, CalendarDays, MapPin, Phone, RotateCcw, X } from "lucide-react";
 import styles from "./PdfInvitation.module.css";
 
 const asset = (name: string) => `/sample-5/${name}.webp`;
@@ -37,10 +37,9 @@ function downloadCalendar() {
 
 export function PdfInvitation() {
   const [stage, setStage] = useState<"closed" | "opening" | "open">("closed");
-  const [paused, setPaused] = useState(false);
   const [selected, setSelected] = useState<number | null>(null);
   const reduced = useReducedMotion();
-  const still = Boolean(reduced || paused);
+  const still = Boolean(reduced);
   const title = useRef<HTMLHeadingElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   const lastPhoto = useRef<HTMLButtonElement | null>(null);
@@ -81,7 +80,7 @@ export function PdfInvitation() {
       {[0, 1].map(i => <motion.div key={i} className={`${styles.door} ${i ? styles.doorRight : styles.doorLeft}`} initial={false} animate={stage === "opening" ? { x: i ? "102%" : "-102%" } : { x: 0 }} transition={{ duration: still ? 0 : 1.6, ease: [0.76, 0, 0.24, 1] }}><img src={asset("flowers")} alt="" /></motion.div>)}
       <motion.div className={styles.coverCopy} animate={{ opacity: stage === "opening" ? 0 : 1, y: stage === "opening" ? -15 : 0 }} transition={{ duration: 0.35 }}>
         <p className={styles.eyebrow}>A wedding invitation</p><p className={styles.coverNames}>Mahadi <span>&amp;</span> Fahmida</p><p className={styles.coverDate}>26 December 2026</p>
-        <button autoFocus disabled={stage === "opening"} onClick={() => setStage("opening")} className={styles.openButton}>Open invitation <ArrowRight size={16} /></button>
+        <button disabled={stage === "opening"} onClick={() => setStage("opening")} className={styles.openButton}>Open invitation <ArrowRight size={16} /></button>
       </motion.div>
     </motion.div>}</AnimatePresence>
 
@@ -123,7 +122,7 @@ export function PdfInvitation() {
         <section className={styles.galleryScene} aria-label="Photo gallery"><img className={styles.sceneBackground} src={asset("flowers")} alt="" /><div className={styles.gallery}>{gallery.map((photo, i) => <Reveal still={still} key={photo.name}><button aria-label={`View photo ${i + 1}: ${photo.alt}`} onClick={event => { lastPhoto.current = event.currentTarget; setSelected(i); }}><Photo name={photo.name} alt={photo.alt} still={still} /><span>View photograph <ArrowRight size={13} /></span></button></Reveal>)}</div></section>
 
         <footer className={styles.footer}><Reveal still={still} className={styles.hands}><Photo name="hands" alt="A close-up of the couple’s hands with bridal bangles and henna" still={still} /></Reveal><div className={styles.footerCopy}><Reveal still={still}><p>Your presence is<br />truly the best gift<br />we could ask for.</p></Reveal><Reveal still={still}><a href="tel:01404094040" className={styles.contact}><Phone size={18} /><span>Contact: 01404094040</span></a></Reveal></div></footer>
-        <nav aria-label="Invitation controls" className={styles.controls}><a href="#programme">Program</a><button onClick={() => setPaused(p => !p)} aria-pressed={paused} aria-label={paused ? "Resume decorative animation" : "Pause decorative animation"}>{paused ? <Play size={15} /> : <Pause size={15} />}<span>{paused ? "Resume motion" : "Pause motion"}</span></button><button onClick={replay}><RotateCcw size={15} /> Open again</button></nav>
+        <nav aria-label="Invitation controls" className={styles.controls}><a href="#programme">Program</a><button onClick={replay}><RotateCcw size={15} /> Open again</button></nav>
       </main>
     </div>
 

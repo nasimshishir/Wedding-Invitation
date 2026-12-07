@@ -20,3 +20,6 @@
 @keyframes gentle-bounce { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-6px); } }
 @media (max-width:350px) { .heroDate{font-size:19px;letter-spacing:2px}.welcomeCopy{width:225px}.venueAddress{width:250px}.timeline{left:15px;right:15px}.timelineText h3{font-size:12px;letter-spacing:1.5px}.familyInvite>p{font-size:18px}.footerNames h2{font-size:43px}.clock{margin-left:23px;margin-right:23px;gap:9px}.clock span{font-size:37px}.clock small{font-size:7px;letter-spacing:1px} }
 @media (prefers-reduced-motion:reduce) { .page * { animation:none !important; transition-duration:.01ms !important; scroll-behavior:auto !important; } }
+
+.page .openButton:focus, .page .openButton:focus-visible, .page .openButton:active { outline:none !important; box-shadow:none; }
+.page .openButton:focus-visible { filter:brightness(1.1); }

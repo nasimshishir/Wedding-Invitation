@@ -92,7 +92,7 @@ tracking, reserved-seat flow, RSVP form, or database dependency.
 The envelope opens into a looping courtyard video, layered floral arrangements,
 burgundy sections, torn-paper countdown, schedule, venue link and family introduction.
 Music is the existing synthesized ambient chime; the reference song is not included.
-Animation and sound have separate controls. Reduced-motion preferences disable
+A single Play music / Stop music control handles audio. Reduced-motion preferences disable
 autoplay and decorative movement. A replay button reopens the envelope.
 
 Reference imagery is stored locally in `public/sample-2`; see its `SOURCES.md`.
@@ -108,7 +108,7 @@ Names, parents, date and location use the shared placeholder wedding configurati
 the Holud timeline is demonstration copy specific to this sample. The venue image
 is reference scenery, not a verified photograph of the configured venue. There
 is no RSVP form, guest tracking, reservation or database dependency. Music uses
-the existing synthesized chime. Animation, music and replay controls are included.
+the existing synthesized chime. A Play music / Stop music button and replay control are included.
 Artwork provenance is in `public/sample-3/SOURCES.md`. The white envelope reuses
 the locally stored paper flaps from Sample 2 with this reference's gold seal.
 
@@ -149,6 +149,18 @@ Arabic heading. Photos are extracted assets, not a screenshot of the PDF.
 
 The page adds a photo-panel opening, hero zoom, gentle photo parallax, scroll
 reveals, a keyboard-accessible photo viewer, map search and local ICS download
-(1:30–5 PM Bangladesh time). Motion can be paused; reduced-motion preferences
+(1:30–5 PM Bangladesh time). Decorative motion follows scrolling; reduced-motion preferences
 are respected. The mobile layout reflows the two programme columns for reading.
 No guest tracking or RSVP is included. Earlier samples are preserved.
+
+## Invitation opening and music controls
+
+Opening buttons are not automatically focused on arrival and do not show a
+rectangular focus/click border. Keyboard focus remains indicated by subtle
+brightness. Wax seals on the original and envelope samples split into two
+pieces before the doors/flaps open. Replaying restores the intact seal.
+
+Samples with existing ambient audio use one labelled **Play music / Stop music**
+button. There is no separate animation play button; decorative motion is automatic
+and respects reduced-motion preferences. Stopping music cancels audible and
+scheduled notes immediately. Samples without audio do not show a music control.

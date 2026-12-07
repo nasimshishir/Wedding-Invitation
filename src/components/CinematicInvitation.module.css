@@ -23,8 +23,8 @@
 .topFlap { left: -2%; top: -2%; width: 104%; height: 54%; z-index: 4; transform-origin: center top; backface-visibility: hidden; }
 .sealButton { position: absolute; z-index: 5; top: 42%; left: 50%; translate: -50% 0; width: 180px; border: 0; padding: 0; background: transparent; color: #6d3037; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 18px; }
 .sealButton img { width: 138px; height: 138px; object-fit: contain; transition: transform .3s; }
-.sealButton:hover img { transform: scale(1.05) rotate(-3deg); }
-.sealButton span { font-size: 25px; }
+.sealButton:hover:not(:disabled) img { transform: scale(1.05) rotate(-3deg); }
+.sealButton > span { font-size: 25px; }
 .hero { position: relative; height: 100svh; min-height: 660px; max-height: 940px; background: #8197b0; isolation: isolate; }
 .heroVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .heroCopy { position: absolute; inset: 0; z-index: 2; padding-top: 40px; color: white; text-shadow: 0 2px 15px #31465766; }
@@ -103,3 +103,6 @@
 .paperBacking::after { content: ''; position: absolute; z-index: 3; top: 0; left: 0; width: 100%; height: 34%; background: #fafaf7 url('/sample-2/envelope-top.webp') top center / 500% 500%; }
 .topFlap { top: 33%; height: 20%; }
 .invitation { overflow: clip; }
+
+.invitation .sealButton:focus, .invitation .sealButton:focus-visible, .invitation .sealButton:active { outline:none !important; box-shadow:none; }
+.invitation .sealButton:focus-visible { filter:brightness(1.1); }

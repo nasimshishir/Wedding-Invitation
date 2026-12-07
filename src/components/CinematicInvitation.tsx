@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { CalendarPlus, ChevronDown, MapPin, Pause, Play, RotateCcw, Volume2, VolumeX } from "lucide-react";
+import { CalendarPlus, ChevronDown, MapPin, RotateCcw } from "lucide-react";
 import { WEDDING_CONFIG as wedding } from "@/config/wedding";
 import { calendarTimestamp } from "@/lib/calendar";
-import { useAmbientChime } from "./AmbientChime";
+import { MusicControl, useAmbientChime } from "./AmbientChime";
+import { BreakingSeal } from "./BreakingSeal";
 import styles from "./CinematicInvitation.module.css";
 
 const asset = (name: string) => `/sample-2/${name}`;
@@ -35,8 +36,7 @@ function CelebrationCountdown() {
 }
 
 export function CinematicInvitation() {
-  const [stage, setStage] = useState<"sealed" | "opening" | "open">("sealed");
-  const [playing, setPlaying] = useState(false);
+  const [stage, setStage] = useState<"sealed" | "breaking" | "opening" | "open">("sealed");
   const reduced = useReducedMotion();
   const video = useRef<HTMLVideoElement>(null);
   const heroHeading = useRef<HTMLHeadingElement>(null);
@@ -51,8 +51,8 @@ export function CinematicInvitation() {
   }, [opened]);
 
   useEffect(() => {
-    if (stage !== "opening") return;
-    const timer = setTimeout(() => setStage("open"), reduced ? 100 : 1550);
+    if (stage !== "breaking" && stage !== "opening") return;
+    const timer = setTimeout(() => setStage(stage === "breaking" ? "opening" : "open"), reduced ? 50 : stage === "breaking" ? 450 : 1550);
     return () => clearTimeout(timer);
   }, [stage, reduced]);
 
@@ -63,18 +63,12 @@ export function CinematicInvitation() {
   function openInvitation() {
     if (stage !== "sealed") return;
     audio.start();
-    if (!reduced) void video.current?.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
-    setStage("opening");
-  }
-
-  function toggleFilm() {
-    if (!video.current) return;
-    if (video.current.paused) void video.current.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
-    else { video.current.pause(); setPlaying(false); }
+    if (!reduced) void video.current?.play().catch(() => {});
+    setStage("breaking");
   }
 
   function replay() {
-    audio.stop(); video.current?.pause(); setPlaying(false);
+    audio.stop(); video.current?.pause();
     if (video.current) video.current.currentTime = 0;
     window.scrollTo({ top: 0, behavior: "instant" }); setStage("sealed");
   }
@@ -82,7 +76,7 @@ export function CinematicInvitation() {
   const calendar = `https://calendar.google.com/calendar/render?${new URLSearchParams({ action: "TEMPLATE", text: `${couple} — ${wedding.event.title}`, dates: `${calendarTimestamp(wedding.event.startIso)}/${calendarTimestamp(wedding.event.endIso)}`, location: `${wedding.event.venueName}, ${wedding.event.venueAddressLine1}`, details: "With love, we invite you to celebrate our Nikah and wedding reception." })}`;
   const date = new Date(wedding.event.startIso).toLocaleDateString("en-GB", { timeZone: "Asia/Dhaka", day: "2-digit", month: "2-digit", year: "2-digit" }).replaceAll("/", ".");
 
-  return <div className={`${styles.page} ${!playing ? styles.paused : ""}`}>
+  return <div className={`${styles.page} ${reduced ? styles.paused : ""}`}>
     <div className={styles.invitation}>
       <AnimatePresence>
         {!opened && <motion.div className={styles.envelope} role="dialog" aria-modal="true" aria-label="Open your wedding invitation" exit={{ opacity: 0 }} transition={{ duration: 0.5 }}>
@@ -91,8 +85,8 @@ export function CinematicInvitation() {
           <motion.img className={styles.rightFlap} src={asset("right-flap.webp")} alt="" animate={stage === "opening" ? { x: "105%", opacity: 0 } : { x: 0, opacity: 1 }} transition={{ duration: reduced ? 0 : 1.2, delay: 0.3 }} />
           <motion.img className={styles.bottomFlap} src={asset("bottom-flap.webp")} alt="" animate={stage === "opening" ? { y: "105%", opacity: 0 } : { y: 0, opacity: 1 }} transition={{ duration: reduced ? 0 : 1.2, delay: 0.25 }} />
           <motion.img className={styles.topFlap} src={asset("envelope-top.webp")} alt="" animate={stage === "opening" ? { rotateX: 180, opacity: 0 } : { rotateX: 0, opacity: 1 }} transition={{ duration: reduced ? 0 : 1.1, ease: "easeInOut" }} />
-          <motion.button autoFocus type="button" aria-label="Open invitation" disabled={stage === "opening"} onClick={openInvitation} className={styles.sealButton} animate={{ opacity: stage === "opening" ? 0 : 1, scale: stage === "opening" ? 1.12 : 1 }} transition={{ duration: 0.35 }}>
-            <img src={asset("wax-seal.webp")} alt="Gold floral wax seal" />
+          <motion.button type="button" aria-label="Open invitation" disabled={stage !== "sealed"} onClick={openInvitation} className={styles.sealButton} animate={{ opacity: stage === "opening" ? 0 : 1, scale: 1 }} transition={{ duration: 0.35 }}>
+            <BreakingSeal breaking={stage !== "sealed"}><img src={asset("wax-seal.webp")} alt="Gold floral wax seal" /></BreakingSeal>
             <span>Click to Open</span>
           </motion.button>
         </motion.div>}
@@ -156,10 +150,7 @@ export function CinematicInvitation() {
         </section>
       </main>
 
-      {opened && <div className={styles.controls}>
-        <button type="button" onClick={audio.toggle} aria-label={audio.isPlaying ? "Mute music" : "Play music"} aria-pressed={audio.isPlaying}>{audio.isPlaying ? <Volume2 size={19} /> : <VolumeX size={19} />}</button>
-        <button type="button" onClick={toggleFilm} aria-label={playing ? "Pause animation" : "Play animation"} aria-pressed={playing}>{playing ? <Pause size={17} /> : <Play size={17} />}</button>
-      </div>}
+      {opened && <MusicControl isPlaying={audio.isPlaying} onToggle={audio.toggle} />}
     </div>
   </div>;
 }

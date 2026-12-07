@@ -77,3 +77,6 @@
 .layer { max-width:none; }
 .parasolLeft,.parasolRight,.potsLeft,.potsRight,.sign,.bengali,.arch,.beads,.dholGirl,.countdownSign { object-fit:contain; }
 .heroText h1 { font-size:27px; }
+
+.card button.seal:focus, .card button.seal:focus-visible, .card button.seal:active { outline:none !important; box-shadow:none; }
+.card button.seal:focus-visible { filter:brightness(1.1); }

@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Volume2, VolumeX } from "lucide-react";
+import { Play, Square } from "lucide-react";
+import styles from "./MusicControl.module.css";
 
 /**
  * Generates a gentle, warm acoustic harp/chime progression using the Web Audio API.
@@ -11,6 +12,8 @@ export function useAmbientChime() {
   const ctxRef = useRef<AudioContext | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const notesRef = useRef(new Set<OscillatorNode>());
+  const generationRef = useRef(0);
 
   const playNote = useCallback((freq: number, delaySec: number, durationSec: number) => {
     const ctx = ctxRef.current;
@@ -35,6 +38,8 @@ export function useAmbientChime() {
     filter.connect(gain);
     gain.connect(ctx.destination);
 
+    notesRef.current.add(osc);
+    osc.onended = () => { notesRef.current.delete(osc); osc.disconnect(); filter.disconnect(); gain.disconnect(); };
     osc.start(now);
     osc.stop(now + durationSec + 0.05);
   }, []);
@@ -61,35 +66,40 @@ export function useAmbientChime() {
     intervalRef.current = setInterval(triggerBar, 4200);
   }, [playNote]);
 
-  const start = useCallback(() => {
-    if (typeof window === "undefined") return;
-    try {
-      if (!ctxRef.current) {
-        const AudioCtx =
-          window.AudioContext ||
-          (window as unknown as { webkitAudioContext: typeof AudioContext })
-            .webkitAudioContext;
-        if (!AudioCtx) return;
-        ctxRef.current = new AudioCtx();
-      }
-      if (ctxRef.current.state === "suspended") {
-        void ctxRef.current.resume();
-      }
-      if (intervalRef.current) clearInterval(intervalRef.current);
-      playChordLoop();
-      setIsPlaying(true);
-    } catch {
-      // Ignore if browser audio is blocked
-    }
-  }, [playChordLoop]);
-
   const stop = useCallback(() => {
+    generationRef.current += 1;
     if (intervalRef.current) {
       clearInterval(intervalRef.current);
       intervalRef.current = null;
     }
+    // Cancel both audible notes and notes already scheduled for later in the bar.
+    for (const note of notesRef.current) {
+      try { note.stop(); note.disconnect(); } catch { /* Already ended. */ }
+    }
+    notesRef.current.clear();
     setIsPlaying(false);
   }, []);
+
+  const start = useCallback(async () => {
+    if (typeof window === "undefined") return;
+    stop();
+    const generation = generationRef.current;
+    try {
+      if (!ctxRef.current || ctxRef.current.state === "closed") {
+        const AudioCtx = window.AudioContext ||
+          (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        if (!AudioCtx) return;
+        ctxRef.current = new AudioCtx();
+      }
+      const ctx = ctxRef.current;
+      if (ctx.state !== "running") await ctx.resume();
+      if (generation !== generationRef.current || ctx.state !== "running") return;
+      playChordLoop();
+      setIsPlaying(true);
+    } catch {
+      if (generation === generationRef.current) stop();
+    }
+  }, [playChordLoop, stop]);
 
   const toggle = useCallback(() => {
     if (isPlaying) {
@@ -99,43 +109,33 @@ export function useAmbientChime() {
     }
   }, [isPlaying, start, stop]);
 
-  useEffect(() => {
-    return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-      if (ctxRef.current) {
-        void ctxRef.current.close();
-      }
-    };
+  useEffect(() => () => {
+    generationRef.current += 1;
+    if (intervalRef.current) clearInterval(intervalRef.current);
+    for (const note of notesRef.current) {
+      try { note.stop(); note.disconnect(); } catch { /* Already ended. */ }
+    }
+    notesRef.current.clear();
+    if (ctxRef.current) void ctxRef.current.close().catch(() => {});
   }, []);
 
   return { isPlaying, start, stop, toggle };
 }
 
-export function SoundTogglePill({
-  isPlaying,
-  onToggle,
-}: {
+export function MusicControl({ isPlaying, onToggle, tone = "burgundy", floating = true }: {
   isPlaying: boolean;
   onToggle: () => void;
+  tone?: "burgundy" | "gold" | "ivory";
+  floating?: boolean;
 }) {
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-label={isPlaying ? "Mute ambient music" : "Play ambient music"}
-      className="fixed right-4 bottom-4 z-30 inline-flex items-center gap-2 rounded-full border border-champagne-400/75 bg-ivory-50/90 px-4 py-2 text-[11px] font-semibold tracking-wider text-champagne-700 uppercase shadow-md backdrop-blur-md transition-colors hover:bg-champagne-300/30"
-    >
-      {isPlaying ? (
-        <>
-          <Volume2 className="h-3.5 w-3.5 text-champagne-600" />
-          <span>Sound On</span>
-        </>
-      ) : (
-        <>
-          <VolumeX className="h-3.5 w-3.5 text-espresso-500" />
-          <span>Sound Off</span>
-        </>
-      )}
-    </button>
-  );
+  return <button type="button" onClick={onToggle}
+    className={`${styles.button} ${floating ? styles.floating : ""} ${tone === "gold" ? styles.gold : tone === "ivory" ? styles.ivory : ""}`}
+    aria-label={isPlaying ? "Stop music" : "Play music"}>
+    {isPlaying ? <Square size={14} fill="currentColor" /> : <Play size={14} fill="currentColor" />}
+    <span>{isPlaying ? "Stop music" : "Play music"}</span>
+  </button>;
+}
+
+export function SoundTogglePill(props: { isPlaying: boolean; onToggle: () => void }) {
+  return <MusicControl {...props} tone="ivory" />;
 }
