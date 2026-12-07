@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform, useMotionValue, useSpring } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowDown, ArrowLeft, ArrowRight, CalendarDays, MapPin, Phone, RotateCcw, X } from "lucide-react";
+import { PhotoMotionProvider, PhotoMotionInvitation, usePhotoMotion, usePhotoPlane } from "./PhotoMotion";
 import styles from "./PdfInvitation.module.css";
 
 const asset = (name: string) => `/sample-5/${name}.webp`;
@@ -24,33 +25,33 @@ function Reveal({ children, className = "", still = false }: { children: ReactNo
 
 function Photo({ name, alt, className = "", still }: { name: string; alt: string; className?: string; still: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
+  const plane = usePhotoPlane(name === "garden" ? 12 : name === "hands" ? 7 : 9);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], ["-4%", "4%"]);
-  return <div ref={ref} className={`${styles.photo} ${className}`}><motion.img src={asset(name)} alt={alt} style={{ y: still ? 0 : y, scale: still ? 1 : 1.1 }} loading="lazy" /></div>;
+  const scrollY = useTransform(scrollYProgress, [0, 1], [-5, 5]);
+  const y = useTransform([scrollY, plane.y], values => `${(Number(values[0]) + Number(values[1])) / 4}%`);
+  const x = useTransform(plane.x, value => `${value / 3}%`);
+  return <motion.div ref={ref} className={`${styles.photo} ${styles.interactivePhoto} ${className}`} style={{ rotateX: plane.rotateX, rotateY: plane.rotateY, transformPerspective: 900 }}>
+    <motion.img src={asset(name)} alt={alt} style={{ x: still ? 0 : x, y: still ? 0 : y, scale: still ? 1 : 1.13 }} loading="lazy" />
+  </motion.div>;
+}
+
+function SceneBackground() {
+  const plane = usePhotoPlane(18, true);
+  return <motion.img className={styles.sceneBackground} src={asset("flowers")} alt="" style={{ x: plane.x, y: plane.y, scale: 1.13 }} />;
 }
 
 function DepthPortrait({ still }: { still: boolean }) {
   const ref = useRef<HTMLElement>(null);
-  const pointerX = useMotionValue(0);
-  const pointerY = useMotionValue(0);
-  const tiltX = useSpring(pointerX, { stiffness: 95, damping: 22 });
-  const tiltY = useSpring(pointerY, { stiffness: 95, damping: 22 });
+  const plane = usePhotoPlane(12);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const scrollTilt = useTransform(scrollYProgress, [0, 0.5, 1], [6, 0, -6]);
-  const rotateX = useTransform([tiltX, scrollTilt], ([pointer, scroll]) => Number(pointer) + Number(scroll));
+  const rotateX = useTransform([plane.rotateX, scrollTilt], ([pointer, scroll]) => Number(pointer) + Number(scroll));
   const photoY = useTransform(scrollYProgress, [0, 1], ["-2%", "2%"]);
-  function resetTilt() { pointerX.set(0); pointerY.set(0); }
-  return <section ref={ref} className={styles.depthScene} aria-label="A moment in three dimensions"
-    onPointerMove={event => {
-      if (still || event.pointerType !== "mouse") return;
-      const box = event.currentTarget.getBoundingClientRect();
-      pointerX.set(-((event.clientY - box.top) / box.height - 0.5) * 7);
-      pointerY.set(((event.clientX - box.left) / box.width - 0.5) * 9);
-    }} onPointerLeave={resetTilt} onPointerCancel={resetTilt}>
-    <motion.div className={styles.depthCard} style={{ rotateX: still ? 0 : rotateX, rotateY: still ? 0 : tiltY }}>
+  return <section ref={ref} className={styles.depthScene} aria-label="A moment in three dimensions">
+    <motion.div className={styles.depthCard} style={{ rotateX: still ? 0 : rotateX, rotateY: plane.rotateY }}>
       <img className={styles.depthBacking} src={asset("celebration")} alt="" aria-hidden="true" loading="lazy" />
       <div className={styles.depthPhoto}>
-        <motion.img src={asset("celebration")} alt="Mahadi holding Fahmida’s hand as she turns in her bridal attire" loading="lazy" style={{ y: still ? 0 : photoY, scale: still ? 1 : 1.05 }} />
+        <motion.img src={asset("celebration")} alt="Mahadi holding Fahmida’s hand as she turns in her bridal attire" loading="lazy" style={{ x: plane.x, y: still ? 0 : photoY, scale: still ? 1 : 1.08 }} />
       </div>
     </motion.div>
   </section>;
@@ -63,10 +64,17 @@ function downloadCalendar() {
 }
 
 export function PdfInvitation() {
+  return <PhotoMotionProvider><PdfInvitationScenes /></PhotoMotionProvider>;
+}
+
+function PdfInvitationScenes() {
   const [stage, setStage] = useState<"closed" | "opening" | "open">("closed");
   const [selected, setSelected] = useState<number | null>(null);
   const reduced = useReducedMotion();
   const still = Boolean(reduced);
+  const scene = usePhotoMotion();
+  const flowers = usePhotoPlane(15, true);
+  const lightboxPlane = usePhotoPlane(10);
   const title = useRef<HTMLHeadingElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   const lastPhoto = useRef<HTMLButtonElement | null>(null);
@@ -102,9 +110,12 @@ export function PdfInvitation() {
   function replay() { window.scrollTo({ top: 0, behavior: "instant" }); setStage("closed"); }
   function closeGallery() { setSelected(null); lastPhoto.current?.focus(); }
 
-  return <div className={`${styles.page} ${still ? styles.still : ""}`}>
+  return <div className={`${styles.page} ${still ? styles.still : ""}`}
+    onPointerMove={event => {
+      if (event.pointerType === "mouse") scene.pointer((event.clientX / window.innerWidth - 0.5) * 2, (event.clientY / window.innerHeight - 0.5) * 2);
+    }} onPointerLeave={scene.leave}>
     <AnimatePresence>{!isOpen && <motion.div className={styles.cover} role="dialog" aria-modal="true" aria-label="Mahadi and Fahmida’s invitation" exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
-      {[0, 1].map(i => <motion.div key={i} className={`${styles.door} ${i ? styles.doorRight : styles.doorLeft}`} initial={false} animate={stage === "opening" ? { x: i ? "102%" : "-102%" } : { x: 0 }} transition={{ duration: still ? 0 : 1.6, ease: [0.76, 0, 0.24, 1] }}><img src={asset("flowers")} alt="" /></motion.div>)}
+      {[0, 1].map(i => <motion.div key={i} className={`${styles.door} ${i ? styles.doorRight : styles.doorLeft}`} initial={false} animate={stage === "opening" ? { x: i ? "102%" : "-102%" } : { x: 0 }} transition={{ duration: still ? 0 : 1.6, ease: [0.76, 0, 0.24, 1] }}><motion.img src={asset("flowers")} alt="" style={{ x: flowers.x, y: flowers.y, scale: still ? 1 : 1.12 }} /></motion.div>)}
       <motion.div className={styles.coverCopy} animate={{ opacity: stage === "opening" ? 0 : 1, y: stage === "opening" ? -15 : 0 }} transition={{ duration: 0.35 }}>
         <p className={styles.eyebrow}>A wedding invitation</p><p className={styles.coverNames}>Mahadi <span>&amp;</span> Fahmida</p><p className={styles.coverDate}>26 December 2026</p>
         <button disabled={stage === "opening"} onClick={() => setStage("opening")} className={styles.openButton}>Open invitation <ArrowRight size={16} /></button>
@@ -115,7 +126,7 @@ export function PdfInvitation() {
       <motion.div className={styles.progress} style={{ scaleX: scrollYProgress }} />
       <main>
         <header className={styles.hero}>
-          <motion.img className={styles.heroFlowers} src={asset("flowers")} alt="Soft ivory flowers in warm sepia light" initial={false} animate={{ scale: isOpen && !still ? 1.06 : 1 }} transition={{ duration: still ? 0 : 12, ease: "easeOut" }} />
+          <motion.img className={styles.heroFlowers} style={{ x: flowers.x, y: flowers.y }} src={asset("flowers")} alt="Soft ivory flowers in warm sepia light" initial={false} animate={{ scale: isOpen && !still ? 1.12 : 1 }} transition={{ duration: still ? 0 : 12, ease: "easeOut" }} />
           <div className={styles.heroCopy}>
             <motion.h1 ref={title} tabIndex={-1} initial={false} animate={{ opacity: isOpen ? 1 : 0, y: isOpen ? 0 : 25 }} transition={{ duration: still ? 0 : 1.2, delay: still ? 0 : 0.1 }}>Mahadi &amp; Fahmida</motion.h1>
             <motion.p initial={false} animate={{ opacity: isOpen ? 1 : 0 }} transition={{ duration: still ? 0 : 1.2, delay: still ? 0 : 0.5 }}>Are getting married</motion.p>
@@ -123,6 +134,8 @@ export function PdfInvitation() {
           <p className={styles.heroDate}>December 26, 2026</p>
           <a className={styles.scrollCue} href="#invitation" aria-label="Read the invitation"><ArrowDown size={18} /></a>
         </header>
+
+        <PhotoMotionInvitation />
 
         <section id="invitation" className={styles.invitation}>
           <Reveal still={still}><p className={styles.arabic} lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p><p className={styles.translation}>“In the name of Allah, the Most Gracious, the Most Merciful.”</p></Reveal>
@@ -139,14 +152,14 @@ export function PdfInvitation() {
           <Reveal still={still} className={styles.date}><h2>Date</h2><p className={styles.numericDate}>26.12.2026</p><p>26<sup>th</sup> December,<br />2026 | Saturday</p><button className={styles.textLink} onClick={downloadCalendar}><CalendarDays size={16} /> Add to calendar</button></Reveal>
         </section>
 
-        <section className={styles.portraitScene} aria-label="A moment together"><img className={styles.sceneBackground} src={asset("flowers")} alt="" /><Reveal still={still} className={styles.portraitFrame}><Photo name="portrait" alt="Mahadi and Fahmida looking at one another beside a balustrade" still={still} /></Reveal></section>
+        <section className={styles.portraitScene} aria-label="A moment together"><SceneBackground /><Reveal still={still} className={styles.portraitFrame}><Photo name="portrait" alt="Mahadi and Fahmida looking at one another beside a balustrade" still={still} /></Reveal></section>
 
         <section id="programme" className={styles.details}>
           <Reveal still={still} className={styles.programme}><h2>Program</h2><ol>{programme.map(([time, event], i) => <motion.li key={time} animate={still ? { opacity: 1, x: 0 } : undefined} initial={still ? false : { opacity: 0, x: -18 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.7 }} transition={{ duration: still ? 0 : 0.65, delay: still ? 0 : i * 0.05 }}><time>{time}</time><span>{event}</span></motion.li>)}</ol></Reveal>
           <div className={styles.guestDetails}><Reveal still={still}><h2>Dress Code</h2><p>Gentlemen: Formal Attire</p><p>Ladies: Traditional Attire</p></Reveal><Reveal still={still}><h2>Parking Information</h2><p>Parking facilities available<br />for Guests</p></Reveal></div>
         </section>
 
-        <section className={styles.galleryScene} aria-label="Photo gallery"><img className={styles.sceneBackground} src={asset("flowers")} alt="" /><div className={styles.gallery}>{gallery.map((photo, i) => <Reveal still={still} key={photo.name}><button aria-label={`View photo ${i + 1}: ${photo.alt}`} onClick={event => { lastPhoto.current = event.currentTarget; setSelected(i); }}><Photo name={photo.name} alt={photo.alt} still={still} /><span>View photograph <ArrowRight size={13} /></span></button></Reveal>)}</div></section>
+        <section className={styles.galleryScene} aria-label="Photo gallery"><SceneBackground /><div className={styles.gallery}>{gallery.map((photo, i) => <Reveal still={still} key={photo.name}><button aria-label={`View photo ${i + 1}: ${photo.alt}`} onClick={event => { lastPhoto.current = event.currentTarget; setSelected(i); }}><Photo name={photo.name} alt={photo.alt} still={still} /><span>View photograph <ArrowRight size={13} /></span></button></Reveal>)}</div></section>
 
         <footer className={styles.footer}><Reveal still={still} className={styles.hands}><Photo name="hands" alt="A close-up of the couple’s hands with bridal bangles and henna" still={still} /></Reveal><div className={styles.footerCopy}><Reveal still={still}><p>Your presence is<br />truly the best gift<br />we could ask for.</p></Reveal><Reveal still={still}><a href="tel:01404094040" className={styles.contact}><Phone size={18} /><span>Contact: 01404094040</span></a></Reveal></div></footer>
         <nav aria-label="Invitation controls" className={styles.controls}><a href="#programme">Program</a><button onClick={replay}><RotateCcw size={15} /> Open again</button></nav>
@@ -156,7 +169,7 @@ export function PdfInvitation() {
     <AnimatePresence>{selected !== null && <motion.div data-gallery-dialog role="dialog" aria-modal="true" aria-label="Wedding photographs" className={styles.lightbox} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: still ? 0 : 0.25 }}>
       <button ref={close} className={styles.close} onClick={closeGallery} aria-label="Close photograph"><X /></button>
       <button className={styles.previous} onClick={() => setSelected(i => i === null ? null : (i + gallery.length - 1) % gallery.length)} aria-label="Previous photograph"><ArrowLeft /></button>
-      <AnimatePresence mode="wait"><motion.img key={selected} src={asset(gallery[selected].name)} alt={gallery[selected].alt} initial={{ opacity: 0, scale: still ? 1 : 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: still ? 0 : 0.3 }} /></AnimatePresence>
+      <AnimatePresence mode="wait"><motion.img key={selected} style={{ ...lightboxPlane, transformPerspective: 1000 }} src={asset(gallery[selected].name)} alt={gallery[selected].alt} initial={{ opacity: 0, scale: still ? 1 : 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: still ? 0 : 0.3 }} /></AnimatePresence>
       <button className={styles.next} onClick={() => setSelected(i => i === null ? null : (i + 1) % gallery.length)} aria-label="Next photograph"><ArrowRight /></button><p aria-live="polite">{selected + 1} / {gallery.length}</p>
     </motion.div>}</AnimatePresence>
   </div>;

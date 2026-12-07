@@ -169,3 +169,22 @@ Sample 5’s main couple photo has a raised perspective frame. Mouse movement
 gently tilts it on desktop; scrolling supplies depth motion on touch devices.
 The original image and colours are retained. Reduced-motion preferences disable
 the tilt and parallax.
+
+## Phone-responsive scenes in Sample 5
+
+All photo planes, flower backgrounds and the expanded gallery viewer respond to
+a shared motion input. On touch devices, tap **Enable 3D motion**, allow motion
+access if the browser asks, then gently tilt the phone. The first valid reading
+centres the view on the current holding position. **Center view** recalibrates;
+**Disable phone motion** removes the sensor listener and returns to scrolling.
+
+Foreground photographs and backgrounds use different depths and opposing
+movement. Desktop pointer and scroll effects work without sensor permission.
+Sensor support requires HTTPS and a compatible browser/device. Permission denial
+or missing sensor events display an honest scroll fallback, not a false active
+state. Reduced-motion preferences disable device and decorative motion. Sensor
+readings remain in memory on the device and are not stored or transmitted.
+
+Regression tests cover calibration, portrait/landscape rotation, angle wrap,
+bounded movement, denied/blocked access, and unavailable or insecure contexts.
+A real phone tilt check is still required for device-specific acceptance.
