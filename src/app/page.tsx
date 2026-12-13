@@ -68,6 +68,10 @@ export default function HomePage() {
             Sample 5 · Mahadi &amp; Fahmida <ArrowRight className="h-4 w-4" />
           </Link>
 
+          <Link href="/sample-6" className="mt-3 inline-flex items-center gap-3 rounded-full border border-[#79502b]/40 bg-[#e3c99d] px-6 py-3 text-sm text-[#4b2f1c] transition hover:opacity-90">
+            Sample 6 · The Royal Parchment <ArrowRight className="h-4 w-4" />
+          </Link>
+
           {/* Demo & Host Quick Links */}
           {process.env.NODE_ENV !== "production" ? <div className="mt-8 w-full rounded-2xl border border-champagne-300/70 bg-ivory-50/85 p-5 text-left">
             <div className="flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-champagne-700 uppercase">

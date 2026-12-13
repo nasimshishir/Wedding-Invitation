@@ -14,7 +14,7 @@
 .sign { left:-18.2%; top:30%; width:71%; height:43.6%; z-index:5; }
 .couple { left:0; top:31%; width:100.8%; height:48.6%; z-index:6; }
 .garlands { left:-20%; top:-.25%; width:138%; height:44.4%; z-index:8; transform-origin:center top; }
-.bengali { left:7.4%; top:-15%; width:80.3%; height:52.75%; z-index:9; }
+.bengali { left:16.5%; top:4.5%; width:67%; height:12.5%; z-index:9; }
 .heroFlowers { left:-17.4%; top:54.9%; width:135.4%; height:59%; z-index:7; }
 .heroText { position:absolute; top:17.4%; left:0; width:100%; z-index:10; }
 .day { font-size:46px; line-height:1.05; }.month { font-size:25px; text-transform:uppercase; line-height:1.15; color:#ad3e7a; }

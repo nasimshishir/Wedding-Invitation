@@ -1,0 +1,13 @@
+.backdrop{position:fixed;inset:0;z-index:60;background:#59432d url('/sample-5/aged-parchment.png') center/cover;background-blend-mode:multiply}
+.cover{position:fixed;inset:0;z-index:62;overflow:hidden;isolation:isolate;pointer-events:none;perspective:1500px}
+.paperTop,.paperBottom{position:absolute;left:-3%;right:-3%;height:51%;background:#dfc397 url('/sample-5/aged-parchment.png') center/cover;background-blend-mode:multiply;box-shadow:inset 0 0 70px #70451c55}
+.paperTop{top:0}.paperBottom{bottom:0;background-position:center bottom}
+.roll{position:absolute;left:-2%;width:104%;height:clamp(65px,11svh,105px);translate:0 -50%;border-radius:50%/14%;background:linear-gradient(0deg,#69421e 0%,#b8935b 8%,#e3c79b 26%,#f2ddb4 46%,#ddbd86 65%,#99703d 91%,#64421f 100%);box-shadow:0 9px 15px #36200c66,inset 0 2px 3px #ffedc899;transform-style:preserve-3d}
+.roll::before{content:"";position:absolute;inset:0;border-radius:inherit;background:url('/sample-5/aged-parchment.png') center/cover;mix-blend-mode:multiply;opacity:.32}
+.roll::after{content:"";position:absolute;inset:6px 3%;border-radius:50%/18%;border-top:1px solid #fff0c17d;border-bottom:1px solid #57361255}
+.roll span,.roll i{position:absolute;top:1%;height:98%;width:22px;border-radius:50%;background:repeating-radial-gradient(ellipse at 50% 50%,#6d4928 0 1px,#c7a470 2px 4px,#e7cda5 5px 7px);box-shadow:inset 0 0 5px #43240899}
+.roll span{left:-5px}.roll i{right:-5px}.bottomRoll{box-shadow:0 -8px 15px #36200c55,inset 0 2px 3px #ffedc899}
+.ribbon{position:absolute;left:-5%;width:110%;height:34px;top:calc(50% - 17px);background:linear-gradient(#381019,#792b3a 18%,#571b27 50%,#742634 83%,#310e17);border-top:1px solid #af7c5599;border-bottom:1px solid #30111a;box-shadow:0 4px 7px #3b1c0e66;transform-origin:50% 50%}
+.sealButton{position:absolute;left:50%;top:50%;translate:-50% -50%;z-index:6;width:clamp(128px,16vw,180px);padding:0!important;margin:0!important;min-height:0;border:0;background:none;cursor:pointer;line-height:0;filter:drop-shadow(1px 7px 5px #35150680);pointer-events:auto;-webkit-tap-highlight-color:transparent}
+.sealButton>span{width:100%}.sealButton img{display:block;width:100%;height:auto;object-fit:contain;user-select:none}.sealButton:hover{filter:drop-shadow(1px 9px 7px #35150690) brightness(1.08)}
+.sealButton:focus,.sealButton:focus-visible,.sealButton:active{outline:none!important;box-shadow:none}.sealButton:focus-visible{filter:drop-shadow(0 0 8px #e5c57c) brightness(1.15)}.sealButton:disabled{cursor:default}

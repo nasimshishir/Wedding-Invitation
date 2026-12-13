@@ -30,3 +30,10 @@ Local visual study only; no reference names, contacts, RSVP data or recorded mus
 - dancing.svg: https://pub-e3629aa9b41542748e56001f2fd810fb.r2.dev/theme-assets/library/45e313e555c6dafdaa3e89c5007d4d55b84011f21fd4a0c05b88a13fd872673b.svg
 - floral-corners.png: https://pub-e3629aa9b41542748e56001f2fd810fb.r2.dev/theme-assets/library/a48d965feba528b5be9dfa7783b4266e0329535cf582ca40509b0161accda934.png
 - gold-seal.png: https://pub-e3629aa9b41542748e56001f2fd810fb.r2.dev/theme-assets/library/19008cf719f3f908bcc73987b33225c995c467e25045620dc686787ed5c657ce.png
+
+The Bengali heading, শুভ বিবাহ, uses wedding-lettering.png, recreated with the
+built-in image generation tool from holud-lettering.png to match its decorative
+pink Bengali calligraphy and yellow floral ornament. It is a style recreation;
+the original lettering was raster artwork with no editable font supplied.
+Prompt: Replace গায়ে হলুদ with শুভ বিবাহ, preserving the chunky flowing magenta
+calligraphy, pale pink bevel, yellow-orange floral oval, and transparent background.

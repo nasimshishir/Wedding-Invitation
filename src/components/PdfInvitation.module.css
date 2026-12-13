@@ -14,3 +14,7 @@
 .page .openButton:focus-visible { filter:brightness(1.1); }
 
 .interactivePhoto{box-shadow:0 12px 24px -13px #211c146b;transform-style:preserve-3d;backface-visibility:hidden}.portraitScene,.galleryScene,.footer{perspective:1100px}.gallery>div:nth-child(1){transform:translateY(-9px)}.gallery>div:nth-child(3){transform:translateY(9px)}.still .interactivePhoto{transform:none!important}.still .gallery>div{transform:none!important}
+
+.invitationSheet{position:relative;background:var(--paper);width:min(100%,1024px);margin:0 auto;isolation:isolate}
+.scrollReveal{position:fixed;inset:0;z-index:61;overflow:hidden;pointer-events:none}
+.scrollReveal .invitationSheet{box-shadow:0 -8px 25px #21150e66;will-change:transform}

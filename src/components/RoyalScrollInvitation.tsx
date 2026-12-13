@@ -1,0 +1,136 @@
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowDown, MapPin, Phone, RotateCcw } from "lucide-react";
+import { BreakingSeal } from "./BreakingSeal";
+import { InvitationSong, type InvitationSongHandle } from "./InvitationSong";
+import { DrawingPortrait, InkReadyContext, InkRun, writeTextTree } from "./ParchmentInk";
+import styles from "./RoyalScrollInvitation.module.css";
+
+const events = [["1:30 pm", "Guests arrival"], ["2:00 pm", "Lunch"], ["3:00 pm", "Greetings & photography"], ["4:00 pm", "Cake cutting"], ["5:00 pm", "Farewell & best wishes"]];
+const maps = "https://www.google.com/maps/search/?api=1&query=Cumilla+Stadium+Convention+Center";
+function Flourish() { return <div className={styles.flourish} aria-hidden="true"><span />❦<span /></div>; }
+
+function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
+  const reduced = useReducedMotion();
+  return <motion.div className={className} initial={reduced ? false : { y: 5 }} whileInView={{ y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={{ duration: reduced ? 0 : 0.8, ease: [0.2, 0.65, 0.3, 1] }}>{writeTextTree(children)}</motion.div>;
+}
+
+function Etching({ index }: { index: number }) {
+  return <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="1.15" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {index === 0 && <><path d="M20 81V38Q50-4 80 38V81M28 81V40Q50 9 72 40V81M28 81H72M50 26V81M32 46H45V66H32ZM55 46H68V66H55ZM16 85H84M12 90H88" /><path d="M18 40Q7 28 16 21Q24 18 26 27M82 40Q93 28 84 21Q76 18 74 27M45 16Q50 4 55 16M47 72h1m6 0h1" /></>}
+    {index === 1 && <><ellipse cx="50" cy="61" rx="27" ry="14"/><ellipse cx="50" cy="61" rx="21" ry="10"/><path d="M24 53Q50 4 76 53ZM50 22V17M44 17H56M20 78H80M13 32V77M9 32V47Q13 55 17 47V32M84 32Q93 45 85 56V77M9 83Q50 93 91 83"/></>}
+    {index === 2 && <><ellipse cx="50" cy="48" rx="28" ry="36"/><ellipse cx="50" cy="48" rx="24" ry="32"/><path d="M33 72Q35 59 43 59M57 59Q65 60 67 72M43 59Q34 49 40 38Q47 31 51 40Q57 31 63 40Q68 49 57 59M50 43V61M20 22l-6-6m66 6 6-6M20 75l-6 6m66-6 6 6M40 90Q50 82 60 90"/></>}
+    {index === 3 && <><path d="M25 77V57H75V77ZM34 57V39H66V57ZM43 39V25H57V39ZM20 81H80M14 85H86M50 25V17M48 15Q44 9 50 5Q56 9 52 15M25 63q6 7 12 0q6 7 13 0q6 7 13 0q6 7 12 0M34 45q8 7 16 0q8 7 16 0M38 70v5m12-5v5m12-5v5"/></>}
+    {index === 4 && <><path d="M17 64Q38 59 47 45Q47 30 59 29Q66 29 70 36L81 39L69 43Q65 63 45 66L29 81L34 65L16 72ZM47 45Q26 23 18 25Q19 43 36 52M45 66Q61 78 76 70M60 35h1M55 67Q63 55 78 57M64 62q-4-10 0-13m4 12q4-10 11-11"/></>}
+    <path d="M27 94Q50 88 73 94M35 98Q50 93 65 98" opacity=".45" />
+  </svg>;
+}
+
+export function RoyalScrollInvitation() {
+  const [stage, setStage] = useState<"sealed" | "unrolling" | "open">("sealed");
+  const reduced = useReducedMotion();
+  const song = useRef<InvitationSongHandle>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const open = stage === "open";
+  const sealed = stage === "sealed";
+  const duration = reduced ? 0 : 2.4;
+  useEffect(() => {
+    if (open) { heading.current?.focus({ preventScroll: true }); return; }
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previous; };
+  }, [open]);
+  function unroll() { if (!sealed) return; void song.current?.play(); setStage("unrolling"); }
+  function replay() { song.current?.reset(); window.scrollTo({ top: 0, behavior: "instant" }); setStage("sealed"); }
+
+  return <InkReadyContext.Provider value={open}><div className={styles.scene}>
+    <motion.article className={`${styles.parchment} ${!open ? styles.held : ""}`}
+      initial={false} animate={{ clipPath: sealed ? "inset(42% 0 42% 0)" : "inset(0% 0 0% 0)" }}
+      transition={{ duration, delay: reduced || sealed ? 0 : 0.45, ease: [0.5, 0, 0.2, 1] }}
+      onAnimationComplete={() => { if (stage === "unrolling") setStage("open"); }}
+      inert={!open} aria-hidden={!open}>
+      <motion.div className={styles.ink} initial={false} animate={{ opacity: sealed ? 0 : 1 }} transition={{ duration: reduced ? 0 : 1.2, delay: reduced || sealed ? 0 : 0.65 }}>
+        <div className={styles.border} aria-hidden="true"><span>❧</span><span>❧</span></div>
+        <Reveal className={styles.blessing}>
+          <p className={styles.arabic} lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+          <p className={styles.translation}>In the name of Allah,<br />the Most Gracious, the Most Merciful.</p>
+        </Reveal>
+        <header className={styles.hero}>
+          <Reveal>
+          <p className={styles.small}>With the blessings of our families</p>
+          <Flourish />
+          <h1 ref={heading} tabIndex={-1}><span>Mahadi</span><em>&amp;</em><span>Fahmida</span></h1>
+          <p className={styles.heroLine}>A new chapter, written together</p>
+          <p className={styles.date}>The twenty-sixth of December<br />Two thousand and twenty-six</p>
+          </Reveal>
+          <DrawingPortrait className={styles.heroPortrait} src="/sample-6/celebration.png" alt="Hand-drawn portrait of Mahadi holding Fahmida’s hand as she turns" />
+          <a className={styles.readOn} href="#royal-invitation" aria-label="Continue reading the parchment"><ArrowDown size={20} /></a>
+        </header>
+        <section id="royal-invitation" className={styles.invitation}>
+          <Reveal>
+          <Flourish />
+          <p>With hearts full of gratitude,<br />we cordially invite you to grace<br />the wedding reception of</p>
+          <h2>Mahadi Hasan Chowdhury</h2>
+          <p>Eldest son of<br />Md. Mustofa Zaman Chowdhury<br />&amp; Fatema Mazumder</p>
+          </Reveal><Reveal>
+          <p className={styles.ampersand}>&amp;</p>
+          <h2>Fahmida Islam</h2>
+          <p>Youngest daughter of<br />Iftikhar Islam &amp; Noorjahan Begum</p>
+          </Reveal>
+        </section>
+        <Reveal>
+        <figure className={styles.portrait}>
+          <DrawingPortrait src="/sample-6/portrait.png" loading="lazy" alt="Sepia hand-drawn portrait of Mahadi and Fahmida together by a balustrade" />
+          <figcaption>Some moments become forever.</figcaption>
+        </figure>
+        </Reveal><Reveal>
+        <section className={styles.venue}>
+          <Flourish /><p className={styles.small}>The gathering</p><h2>A celebration of love</h2>
+          <p className={styles.venueName}>Cumilla Stadium<br />Convention Center</p>
+          <p>Beside Eidgah &amp; Stadium Swimming<br />Pool Complex, Cumilla–3500</p>
+          <p className={styles.when}>Saturday, 26 December 2026<br />Guests arrive at half past one</p>
+          <a className={styles.link} href={maps} target="_blank" rel="noreferrer"><MapPin size={15} /> Find the venue</a>
+        </section>
+        </Reveal>
+        <section className={styles.programme}>
+          <Reveal><Flourish /><h2>The afternoon unfolds</h2></Reveal>
+          <ol className={styles.timeline} aria-label="Reception programme">
+            <svg className={styles.timelineStem} viewBox="0 0 20 1000" preserveAspectRatio="none" aria-hidden="true"><motion.path d="M10 0C7 80 13 120 10 200S7 320 10 400S13 520 10 600S7 720 10 800S13 920 10 1000" fill="none" stroke="currentColor" strokeWidth="1" initial={reduced ? false : { pathLength: 0 }} whileInView={{ pathLength: 1 }} viewport={{ once: true }} transition={{ duration: reduced ? 0 : 2.4 }} /></svg>
+            {events.map(([time, label], index) => <motion.li key={time} initial={reduced ? false : { opacity: 0, x: index % 2 ? 16 : -16 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: .5 }} transition={{ duration: reduced ? 0 : .85 }}>
+              <div className={styles.timelineCopy}><h3><InkRun text={label} /></h3><time><InkRun text={time} /></time></div>
+              <span className={styles.timelineMark} aria-hidden="true">✧</span>
+              <div className={styles.timelineEtching}><Etching index={index} /></div>
+            </motion.li>)}
+          </ol>
+        </section>
+        <Reveal>
+        <section className={styles.details}>
+          <div><h2>A little finery</h2><p>Gentlemen: Formal attire<br />Ladies: Traditional attire</p></div>
+          <div><h2>For your arrival</h2><p>Parking facilities<br />are available for our guests.</p></div>
+        </section>
+        </Reveal><Reveal>
+        <figure className={styles.hands}>
+          <DrawingPortrait src="/sample-6/hands.png" loading="lazy" alt="Ink drawing of the couple’s hands, henna, wedding ring and bangles" />
+        </figure>
+        </Reveal><Reveal>
+        <footer className={styles.footer}>
+          <Flourish /><p>Your presence is truly<br />the best gift we could ask for.</p>
+          <p className={styles.signature}>With love,<br />Mahadi &amp; Fahmida</p>
+          <a className={styles.link} href="tel:01404094040"><Phone size={15} /> 01404094040</a>
+          <button className={styles.replay} onClick={replay}><RotateCcw size={14} /> Roll up the parchment</button>
+        </footer>
+        </Reveal>
+      </motion.div>
+    </motion.article>
+
+    {!open && <div className={styles.cover} role="dialog" aria-modal="true" aria-label="Sealed royal parchment invitation">
+      <motion.div className={`${styles.roll} ${styles.upper}`} aria-hidden="true" initial={false} animate={{ top: sealed ? "42%" : "-9%" }} transition={{ duration, delay: reduced || sealed ? 0 : 0.45, ease: [0.5, 0, 0.2, 1] }}><i /><span /></motion.div>
+      <motion.div className={`${styles.roll} ${styles.lower}`} aria-hidden="true" initial={false} animate={{ top: sealed ? "58%" : "109%" }} transition={{ duration, delay: reduced || sealed ? 0 : 0.45, ease: [0.5, 0, 0.2, 1] }}><i /><span /></motion.div>
+      <motion.div className={styles.ribbon} aria-hidden="true" initial={false} animate={{ scaleY: sealed ? 1 : 0 }} transition={{ duration: reduced ? 0 : 0.5, delay: reduced ? 0 : 0.15 }} />
+      <button className={styles.seal} onClick={unroll} disabled={!sealed} aria-label="Break the wax seal and unroll the invitation"><BreakingSeal breaking={!sealed}><img src="/sample-6/wax-seal.png" alt="Burgundy royal wax seal" /></BreakingSeal></button>
+    </div>}
+    <InvitationSong ref={song} visible={open} />
+  </div></InkReadyContext.Provider>;
+}

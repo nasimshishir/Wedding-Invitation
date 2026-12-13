@@ -82,7 +82,7 @@ export function HoludInvitation() {
       </motion.div>}</AnimatePresence>
 
       <main inert={!opened} aria-hidden={!opened}>
-        <section className={styles.hero} aria-label="Gaye Holud invitation">
+        <section className={styles.hero} aria-label="Wedding invitation">
           <Layer name="carpet.png" className={styles.carpet} />
           <Layer name="stage.png" className={styles.stage} />
           <Layer name="parasol.png" className={styles.parasolLeft} sway />
@@ -92,7 +92,7 @@ export function HoludInvitation() {
           <Layer name="welcome-sign.png" className={styles.sign} />
           <Layer name="couple.png" className={styles.couple} />
           <Layer name="garlands.png" className={styles.garlands} sway />
-          <Layer name="holud-lettering.png" className={styles.bengali} />
+          <img className={`${styles.layer} ${styles.bengali}`} src={art("wedding-lettering.png")} alt="শুভ বিবাহ" lang="bn" />
           <Layer name="flower-border.png" className={styles.heroFlowers} sway />
           <motion.div className={styles.heroText} initial={false} animate={{ opacity: opened ? 1 : 0, y: opened ? 0 : 12 }} transition={{ duration: 1, delay: 0.25 }}>
             <p className={styles.day}>{day}</p><p className={styles.month}>{month}</p>

@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowDown, ArrowLeft, ArrowRight, CalendarDays, MapPin, Phone, RotateCcw, X } from "lucide-react";
 import { DepthMappedPhoto } from "./DepthMappedPhoto";
+import { AntiqueScroll } from "./AntiqueScroll";
+import { InvitationSong, type InvitationSongHandle } from "./InvitationSong";
 import { PhotoMotionProvider, PhotoMotionInvitation, usePhotoMotion, usePhotoPlane } from "./PhotoMotion";
 import styles from "./PdfInvitation.module.css";
 
@@ -60,6 +62,7 @@ function PdfInvitationScenes() {
   const flowers = usePhotoPlane(15, true);
   const lightboxPlane = usePhotoPlane(10);
   const title = useRef<HTMLHeadingElement>(null);
+  const song = useRef<InvitationSongHandle>(null);
   const close = useRef<HTMLButtonElement>(null);
   const lastPhoto = useRef<HTMLButtonElement | null>(null);
   const { scrollYProgress } = useScroll();
@@ -69,11 +72,6 @@ function PdfInvitationScenes() {
     const old = document.body.style.overflow; document.body.style.overflow = "hidden";
     return () => { document.body.style.overflow = old; };
   }, [isOpen, selected]);
-  useEffect(() => {
-    if (stage !== "opening") return;
-    const timer = setTimeout(() => setStage("open"), still ? 80 : 1600);
-    return () => clearTimeout(timer);
-  }, [stage, still]);
   useEffect(() => { if (isOpen) title.current?.focus({ preventScroll: true }); }, [isOpen]);
   useEffect(() => {
     if (selected === null) return;
@@ -91,29 +89,30 @@ function PdfInvitationScenes() {
     };
     window.addEventListener("keydown", handler); return () => window.removeEventListener("keydown", handler);
   }, [selected !== null]);
-  function replay() { window.scrollTo({ top: 0, behavior: "instant" }); setStage("closed"); }
+  function replay() { song.current?.reset(); window.scrollTo({ top: 0, behavior: "instant" }); setStage("closed"); }
   function closeGallery() { setSelected(null); lastPhoto.current?.focus(); }
 
   return <div className={`${styles.page} ${still ? styles.still : ""}`}
     onPointerMove={event => {
       if (event.pointerType === "mouse") scene.pointer((event.clientX / window.innerWidth - 0.5) * 2, (event.clientY / window.innerHeight - 0.5) * 2);
     }} onPointerLeave={scene.leave}>
-    <AnimatePresence>{!isOpen && <motion.div className={styles.cover} role="dialog" aria-modal="true" aria-label="Mahadi and Fahmida’s invitation" exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
-      {[0, 1].map(i => <motion.div key={i} className={`${styles.door} ${i ? styles.doorRight : styles.doorLeft}`} initial={false} animate={stage === "opening" ? { x: i ? "102%" : "-102%" } : { x: 0 }} transition={{ duration: still ? 0 : 1.6, ease: [0.76, 0, 0.24, 1] }}><motion.img src={asset("flowers")} alt="" style={{ x: flowers.x, y: flowers.y, scale: still ? 1 : 1.12 }} /></motion.div>)}
-      <motion.div className={styles.coverCopy} animate={{ opacity: stage === "opening" ? 0 : 1, y: stage === "opening" ? -15 : 0 }} transition={{ duration: 0.35 }}>
-        <p className={styles.eyebrow}>A wedding invitation</p><p className={styles.coverNames}>Mahadi <span>&amp;</span> Fahmida</p><p className={styles.coverDate}>26 December 2026</p>
-        <button disabled={stage === "opening"} onClick={() => setStage("opening")} className={styles.openButton}>Open invitation <ArrowRight size={16} /></button>
-      </motion.div>
-    </motion.div>}</AnimatePresence>
+    {!isOpen && <AntiqueScroll opening={stage === "opening"} still={still} onOpen={() => { void song.current?.play(); setStage("opening"); }} />}
 
-    <div inert={selected !== null || !isOpen} aria-hidden={selected !== null || !isOpen}>
+    <motion.div className={!isOpen ? styles.scrollReveal : undefined}
+      initial={false} animate={{ clipPath: stage === "closed" ? "inset(50% 0 50% 0)" : "inset(0% 0 0% 0)" }}
+      transition={{ duration: still ? 0 : 2, delay: stage === "opening" && !still ? 0.65 : 0, ease: [0.45, 0.05, 0.2, 1] }}>
+    <motion.div className={styles.invitationSheet}
+      initial={false} animate={{ y: stage === "closed" ? "8svh" : 0 }}
+      transition={{ duration: still ? 0 : 2, delay: stage === "opening" && !still ? 0.65 : 0, ease: [0.45, 0.05, 0.2, 1] }}
+      onAnimationComplete={() => { if (stage === "opening") setStage("open"); }}
+      inert={selected !== null || !isOpen} aria-hidden={selected !== null || !isOpen}>
       <motion.div className={styles.progress} style={{ scaleX: scrollYProgress }} />
       <main>
         <header className={styles.hero}>
           <motion.img className={styles.heroFlowers} style={{ x: flowers.x, y: flowers.y }} src={asset("flowers")} alt="Soft ivory flowers in warm sepia light" initial={false} animate={{ scale: isOpen && !still ? 1.12 : 1 }} transition={{ duration: still ? 0 : 12, ease: "easeOut" }} />
           <div className={styles.heroCopy}>
-            <motion.h1 ref={title} tabIndex={-1} initial={false} animate={{ opacity: isOpen ? 1 : 0, y: isOpen ? 0 : 25 }} transition={{ duration: still ? 0 : 1.2, delay: still ? 0 : 0.1 }}>Mahadi &amp; Fahmida</motion.h1>
-            <motion.p initial={false} animate={{ opacity: isOpen ? 1 : 0 }} transition={{ duration: still ? 0 : 1.2, delay: still ? 0 : 0.5 }}>Are getting married</motion.p>
+            <h1 ref={title} tabIndex={-1}>Mahadi &amp; Fahmida</h1>
+            <p>Are getting married</p>
           </div>
           <p className={styles.heroDate}>December 26, 2026</p>
           <a className={styles.scrollCue} href="#invitation" aria-label="Read the invitation"><ArrowDown size={18} /></a>
@@ -148,7 +147,9 @@ function PdfInvitationScenes() {
         <footer className={styles.footer}><Reveal still={still} className={styles.hands}><Photo name="hands" alt="A close-up of the couple’s hands with bridal bangles and henna" still={still} /></Reveal><div className={styles.footerCopy}><Reveal still={still}><p>Your presence is<br />truly the best gift<br />we could ask for.</p></Reveal><Reveal still={still}><a href="tel:01404094040" className={styles.contact}><Phone size={18} /><span>Contact: 01404094040</span></a></Reveal></div></footer>
         <nav aria-label="Invitation controls" className={styles.controls}><a href="#programme">Program</a><button onClick={replay}><RotateCcw size={15} /> Open again</button></nav>
       </main>
-    </div>
+      <InvitationSong ref={song} visible={isOpen} />
+    </motion.div>
+    </motion.div>
 
     <AnimatePresence>{selected !== null && <motion.div data-gallery-dialog role="dialog" aria-modal="true" aria-label="Wedding photographs" className={styles.lightbox} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: still ? 0 : 0.25 }}>
       <button ref={close} className={styles.close} onClick={closeGallery} aria-label="Close photograph"><X /></button>
