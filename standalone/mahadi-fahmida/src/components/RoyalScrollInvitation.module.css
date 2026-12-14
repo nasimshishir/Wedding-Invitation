@@ -105,3 +105,23 @@
   mask-image:linear-gradient(to bottom,transparent,#000 7%,#000 88%,transparent),linear-gradient(to right,transparent,#000 12%,#000 88%,transparent);
   mask-composite:intersect;
 }
+
+/* WebKit still uses prefixed mask properties on some iPhone Safari versions. */
+.parchment{-webkit-mask-image:url('/invitation/deckled-edge-mask.svg');-webkit-mask-size:100% 480px;-webkit-mask-repeat:repeat-y;-webkit-mask-position:center top}
+.scene [data-portrait-drawing]{-webkit-mask-image:linear-gradient(transparent,#000 7%,#000 88%,transparent)}
+.heroPortrait[data-portrait-drawing]{-webkit-mask-image:linear-gradient(transparent,#000 8%,#000 85%,transparent)}
+.portrait img,.hands img{-webkit-mask-image:linear-gradient(transparent,#000 7%,#000 88%,transparent)}
+.scene :is(.portrait,.hands) [data-portrait-drawing]{
+  -webkit-mask-image:linear-gradient(to bottom,transparent,#000 7%,#000 88%,transparent),linear-gradient(to right,transparent,#000 12%,#000 88%,transparent);
+  -webkit-mask-composite:source-in;
+}
+.ribbon img{-webkit-mask-image:linear-gradient(transparent,#000 2%,#000)}
+.motionChoice{position:absolute;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(92vw,330px);padding:10px 12px;border-radius:12px;background:#f4e8d3ed;color:#51351f;font:15px/1.3 Arial,sans-serif;pointer-events:auto;box-shadow:0 4px 16px #0005}
+.motionChoice button{display:block;width:100%;margin-top:6px;padding:8px;border:1px solid #80522f;border-radius:8px;background:#704322;color:#fff;font:600 15px Arial,sans-serif}
+.scene [data-portrait-fallback]{display:none!important;position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;mix-blend-mode:multiply}
+.cover[data-scroll-stage="zooming"],.cover[data-scroll-stage="open"],.cover[data-scroll-stage="unzooming"]{visibility:hidden}
+@supports (-webkit-touch-callout:none){
+  .scene [data-portrait-ink]{display:none!important}
+  .scene [data-portrait-fallback]{display:block!important}
+}
+.scene .date{font-family:RoyalHand,cursive;font-size:clamp(29px,8vw,36px);font-weight:600;letter-spacing:normal;line-height:1.15;color:#4b2f1c}

@@ -5,6 +5,7 @@ import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 
 import { ArrowDown, MapPin, Phone, RotateCcw } from "lucide-react";
 import { BreakingSeal } from "./BreakingSeal";
 import { InvitationSong, type InvitationSongHandle } from "./InvitationSong";
+import { InvitationMotionContext, useInvitationReducedMotion } from "./InvitationMotion";
 import { DrawingPortrait, InkReadyContext, InkRun, writeTextTree } from "./ParchmentInk";
 import styles from "./RoyalScrollInvitation.module.css";
 
@@ -13,7 +14,7 @@ const maps = "https://www.google.com/maps/search/?api=1&query=Cumilla+Stadium+Co
 function Flourish() { return <div className={styles.flourish} aria-hidden="true"><span />❦<span /></div>; }
 
 function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
-  const reduced = useReducedMotion();
+  const reduced = useInvitationReducedMotion();
   return <motion.div className={className} initial={reduced ? false : { y: 5 }} whileInView={{ y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={{ duration: reduced ? 0 : 0.8, ease: [0.2, 0.65, 0.3, 1] }}>{writeTextTree(children)}</motion.div>;
 }
 
@@ -29,12 +30,14 @@ function Etching({ index }: { index: number }) {
 }
 
 export function RoyalScrollInvitation() {
-  const [stage, setStage] = useState<"sealed" | "unrolling" | "open" | "rolling">("sealed");
+  const [stage, setStage] = useState<"sealed" | "unrolling" | "zooming" | "open" | "unzooming" | "rolling">("sealed");
   const [closingOffset, setClosingOffset] = useState(0);
-  const [closingBounds, setClosingBounds] = useState({ width: 0, left: 0 });
   const [rollHalfPercent, setRollHalfPercent] = useState(5);
+  const [sheetWidths, setSheetWidths] = useState({ closed: 0, open: 0 });
   const parchment = useRef<HTMLElement>(null);
-  const reduced = useReducedMotion();
+  const systemReduced = useReducedMotion();
+  const [allowAnimations, setAllowAnimations] = useState(false);
+  const reduced = Boolean(systemReduced && !allowAnimations);
   const song = useRef<InvitationSongHandle>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const open = stage === "open";
@@ -42,6 +45,8 @@ export function RoyalScrollInvitation() {
   const duration = reduced ? 0 : 2.4;
   // One physical edge position drives both the paper mask and its rollers.
   const extension = useMotionValue(0);
+  const zoom = useMotionValue(0);
+  const paperWidth = useTransform(zoom, value => `${sheetWidths.closed + (sheetWidths.open - sheetWidths.closed) * value}px`);
   const closedUpper = 50 - rollHalfPercent;
   const upperEdge = useTransform(extension, value => `${closedUpper - (closedUpper + 12) * value}%`);
   const lowerEdge = useTransform(extension, value => `${100 - closedUpper + (closedUpper + 12) * value}%`);
@@ -50,7 +55,12 @@ export function RoyalScrollInvitation() {
     return `inset(${inset}% 0 ${inset}% 0)`;
   });
   useLayoutEffect(() => {
-    const measure = () => setRollHalfPercent((Math.min(window.innerWidth - 8, 920) / 6.2 / 2 + 2) / window.innerHeight * 100);
+    const measure = () => {
+      const viewportWidth = document.documentElement.clientWidth;
+      const rollerWidth = Math.min(viewportWidth - 8, 920);
+      setRollHalfPercent((rollerWidth / 6.2 / 2 + 2) / window.innerHeight * 100);
+      setSheetWidths({ closed: rollerWidth * .76, open: viewportWidth <= 600 ? viewportWidth - 32 : rollerWidth * .76 });
+    };
     measure();
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
@@ -60,12 +70,22 @@ export function RoyalScrollInvitation() {
     const closing = stage === "rolling";
     const playback = animate(extension, closing ? 0 : 1, {
       duration, delay: closing || reduced ? 0 : .45, ease: [.5, 0, .2, 1],
-      onComplete: () => { setStage(closing ? "sealed" : "open"); },
+      onComplete: () => { setStage(closing ? "sealed" : "zooming"); },
     });
     return () => playback.stop();
   }, [stage, duration, reduced, extension]);
+  useEffect(() => {
+    if (stage !== "zooming" && stage !== "unzooming") return;
+    const opening = stage === "zooming";
+    const playback = animate(zoom, opening ? 1 : 0, {
+      duration: reduced || sheetWidths.closed === sheetWidths.open ? 0 : 1.15,
+      ease: [.22, .65, .25, 1],
+      onComplete: () => setStage(opening ? "open" : "rolling"),
+    });
+    return () => playback.stop();
+  }, [stage, reduced, sheetWidths.closed, sheetWidths.open, zoom]);
   useLayoutEffect(() => {
-    if (stage === "rolling") window.scrollTo({ top: 0, behavior: "instant" });
+    if (stage === "unzooming") window.scrollTo({ top: 0, behavior: "instant" });
   }, [stage]);
   useEffect(() => {
     if (open) { heading.current?.focus({ preventScroll: true }); return; }
@@ -77,17 +97,15 @@ export function RoyalScrollInvitation() {
   function replay() {
     if (!open) return;
     song.current?.reset();
-    const bounds = parchment.current?.getBoundingClientRect();
-    if (bounds) setClosingBounds({ width: bounds.width, left: bounds.left });
     setClosingOffset(window.scrollY);
-    setStage("rolling");
+    setStage("unzooming");
   }
 
-  return <InkReadyContext.Provider value={open || stage === "rolling"}><div className={styles.scene}>
+  return <InvitationMotionContext.Provider value={reduced}><InkReadyContext.Provider value={stage === "zooming" || open || stage === "unzooming" || stage === "rolling"}><div className={styles.scene}>
     <motion.article ref={parchment} className={`${styles.parchment} ${!open ? styles.held : ""}`}
-      style={{ clipPath: paperClip, ...(stage === "rolling" ? { width: closingBounds.width, left: closingBounds.left, right: "auto", margin: 0 } : {}) }}
+      style={{ clipPath: paperClip, ...(sheetWidths.closed ? { width: paperWidth } : {}) }}
       inert={!open} aria-hidden={!open}>
-      <motion.div className={styles.ink} style={{ top: stage === "rolling" ? -closingOffset : 0 }} initial={false} animate={{ opacity: sealed ? 0 : 1 }} transition={{ duration: reduced || sealed ? 0 : 1.2, delay: reduced || sealed || stage === "rolling" ? 0 : 0.65 }}>
+      <motion.div className={styles.ink} style={{ top: stage === "unzooming" || stage === "rolling" ? -closingOffset : 0 }} initial={false} animate={{ opacity: sealed || stage === "unrolling" ? 0 : 1 }} transition={{ duration: reduced || sealed || stage === "unrolling" ? 0 : 1, delay: 0 }}>
         <div className={styles.border} aria-hidden="true"><span>❧</span><span>❧</span></div>
         <Reveal className={styles.blessing}>
           <p className={styles.arabic} lang="ar" dir="rtl">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
@@ -99,7 +117,7 @@ export function RoyalScrollInvitation() {
           <Flourish />
           <h1 ref={heading} tabIndex={-1}><span>Mahadi</span><em>&amp;</em><span>Fahmida</span></h1>
           <p className={styles.heroLine}>A new chapter, written together</p>
-          <p className={styles.date}>The twenty-sixth of December<br />Two thousand and twenty-six</p>
+          <p className={styles.date}>26.12.26</p>
           </Reveal>
           <DrawingPortrait className={styles.heroPortrait} src="/invitation/celebration.png" alt="Hand-drawn portrait of Mahadi holding Fahmida’s hand as she turns" />
           <a className={styles.readOn} href="#royal-invitation" aria-label="Continue reading the parchment"><ArrowDown size={20} /></a>
@@ -166,7 +184,8 @@ export function RoyalScrollInvitation() {
       <motion.div className={`${styles.roll} ${styles.lower}`} aria-hidden="true" style={{ top: lowerEdge }}><img src="/invitation/realistic-roller.png" alt="" draggable={false} /></motion.div>
       <motion.div className={styles.ribbon} aria-hidden="true" initial={false} animate={{ scaleY: sealed ? 1 : 0, opacity: sealed ? 1 : 0 }} transition={{ duration: reduced ? 0 : 0.5, delay: reduced ? 0 : 0.15 }}><img src="/invitation/satin-ribbon.png" alt="" /></motion.div>
       <motion.button className={styles.seal} onClick={unroll} disabled={!sealed} tabIndex={sealed ? 0 : -1} aria-hidden={!sealed} initial={false} animate={{ opacity: sealed || stage === "unrolling" ? 1 : 0 }} transition={{ duration: reduced ? 0 : .25 }} aria-label="Break the wax seal and unroll the invitation"><BreakingSeal breaking={stage === "unrolling"}><img src="/invitation/realistic-seal.png" alt="Crimson wax seal with a crowned heraldic shield" /></BreakingSeal></motion.button>
+      {sealed && reduced && <div className={styles.motionChoice}>Reduce Motion is on for this device.<button type="button" onClick={() => setAllowAnimations(true)}>Enable invitation animations</button></div>}
     </div>
     <InvitationSong ref={song} visible={open} />
-  </div></InkReadyContext.Provider>;
+  </div></InkReadyContext.Provider></InvitationMotionContext.Provider>;
 }

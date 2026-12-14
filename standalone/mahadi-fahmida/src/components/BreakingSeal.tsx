@@ -1,12 +1,13 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useInvitationReducedMotion } from "./InvitationMotion";
 import styles from "./BreakingSeal.module.css";
 
 /** Animate the existing seal artwork as two interlocking broken pieces. */
 export function BreakingSeal({ breaking, children }: { breaking: boolean; children: ReactNode }) {
-  const reduced = useReducedMotion();
+  const reduced = useInvitationReducedMotion();
   return <span className={styles.seal} data-seal-state={breaking ? "broken" : "intact"}>
     <span className={styles.intact} style={{ visibility: breaking ? "hidden" : "visible" }}>{children}</span>
     {breaking && !reduced && <span className={styles.fragments} aria-hidden="true">
