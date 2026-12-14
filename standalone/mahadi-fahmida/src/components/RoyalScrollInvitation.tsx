@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
-import { ArrowDown, MapPin, Phone, RotateCcw } from "lucide-react";
+import { ArrowDown, Phone, RotateCcw } from "lucide-react";
 import { BreakingSeal } from "./BreakingSeal";
 import { InvitationSong, type InvitationSongHandle } from "./InvitationSong";
 import { InvitationMotionContext, useInvitationReducedMotion } from "./InvitationMotion";
@@ -12,6 +12,28 @@ import styles from "./RoyalScrollInvitation.module.css";
 const events = [["1:30 pm", "Guests arrival"], ["2:00 pm", "Lunch"], ["3:00 pm", "Greetings & photography"], ["4:00 pm", "Cake cutting"], ["5:00 pm", "Farewell & best wishes"]];
 const maps = "https://www.google.com/maps/search/?api=1&query=Cumilla+Stadium+Convention+Center";
 function Flourish() { return <div className={styles.flourish} aria-hidden="true"><span />❦<span /></div>; }
+
+function AntiqueMapIcon() {
+  return <svg className={styles.antiqueMap} viewBox="0 0 48 42" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M7 5Q13 2 18 5L27 3Q34 5 40 3L42 35Q36 33 31 36L22 34Q13 37 6 35Z" fill="#d8b787" strokeWidth="1.2" />
+    <path d="M7 5Q4 8 6 13L5 28Q5 33 6 35M40 3Q43 8 41 14L42 35M18 5Q20 12 18 19Q16 27 22 34M27 3Q25 11 27 18Q29 26 31 36" strokeWidth=".8" opacity=".75" />
+    <path d="M10 27Q14 23 18 25M22 18Q26 14 30 16T38 12M12 10Q15 12 17 10M32 27Q35 29 39 27" strokeWidth=".95" strokeDasharray="1.5 2.4" />
+    <path d="m12 26 2.3-3.8 2.3 3.8M32 11l2-3 2 3m-2-3v7" strokeWidth=".8" />
+    <circle cx="12" cy="26" r="1.4" fill="currentColor" stroke="none" />
+    <path d="m34 26 1.4 2.5L38 30l-2.6 1.3L34 34l-1.3-2.7L30 30l2.7-1.5Z" fill="currentColor" stroke="none" />
+  </svg>;
+}
+
+function AntiqueCompassIcon() {
+  return <svg className={styles.antiqueCompass} viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="24" cy="24" r="19.5" strokeWidth="1.3" />
+    <circle cx="24" cy="24" r="16.1" strokeWidth=".65" />
+    <circle cx="24" cy="24" r="2.4" fill="#74502d" strokeWidth=".7" />
+    <path d="m24 6 2.6 15.4L24 24l-2.6-2.6Zm18 18-15.4 2.6L24 24l2.6-2.6ZM24 42l-2.6-15.4L24 24l2.6 2.6ZM6 24l15.4-2.6L24 24l-2.6 2.6Z" fill="#82562e" strokeWidth=".6" />
+    <path d="m11.5 11.5 9.5 7.3m15.5-7.3-7.3 9.5m7.3 15.5-9.5-7.3m-15.5 7.3 7.3-9.5" strokeWidth=".8" />
+    <path d="M24 1v2M47 24h-2M24 47v-2M1 24h2" strokeWidth="1.2" />
+  </svg>;
+}
 
 function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
   const reduced = useInvitationReducedMotion();
@@ -145,7 +167,7 @@ export function RoyalScrollInvitation() {
           <p className={styles.venueName}>Cumilla Stadium<br />Convention Center</p>
           <p>Beside Eidgah &amp; Stadium Swimming<br />Pool Complex, Cumilla–3500</p>
           <p className={styles.when}>Saturday, 26 December 2026<br />Guests arrive at half past one</p>
-          <a className={styles.link} href={maps} target="_blank" rel="noreferrer"><MapPin size={15} /> Find the venue</a>
+          <a className={styles.venueLink} href={maps} target="_blank" rel="noreferrer"><AntiqueMapIcon /><span>Find the venue</span><AntiqueCompassIcon /></a>
         </section>
         </Reveal>
         <section className={styles.programme}>

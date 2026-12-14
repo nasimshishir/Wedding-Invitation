@@ -44,9 +44,8 @@ export const InvitationSong = forwardRef<InvitationSongHandle, { visible: boolea
       onError={() => { setPlaying(false); setStarting(false); setError(true); }} />
     {visible && <aside className={styles.song} aria-label="Invitation music">
     {error && <p className={styles.error} role="status">Music couldn’t play. Tap to try again.</p>}
-    <button type="button" onClick={toggle} disabled={starting} aria-label={playing ? "Pause music" : "Play music"}>
-      {playing ? <Pause size={14} fill="currentColor" /> : <Play size={14} fill="currentColor" />}
-      {starting ? "Starting music…" : playing ? "Pause music" : "Play music"}
+    <button type="button" onClick={toggle} disabled={starting} aria-label={starting ? "Starting music" : playing ? "Pause music" : "Play music"} title={playing ? "Pause music" : "Play music"}>
+      {playing ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" />}
     </button>
     </aside>}
   </>;

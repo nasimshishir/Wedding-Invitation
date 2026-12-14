@@ -125,3 +125,9 @@
   .scene [data-portrait-fallback]{display:block!important}
 }
 .scene .date{font-family:RoyalHand,cursive;font-size:clamp(29px,8vw,36px);font-weight:600;letter-spacing:normal;line-height:1.15;color:#4b2f1c}
+.venueLink{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;gap:10px;width:min(85vw,270px);min-height:62px;margin-top:20px;padding:10px 12px;border:0;border-radius:0;background:none;box-shadow:none;color:#59371e!important;text-decoration:none;font-size:23px;line-height:1.1;filter:drop-shadow(0 5px 4px #3e281d66);transition:transform .2s ease,filter .2s ease}
+.venueLink::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#a67b4c44,transparent 10%,#fff6e033 52%,transparent 90%,#a67b4c44),url('/invitation/realistic-parchment.png') center/440px auto;-webkit-mask:url('/invitation/venue-paper-mask.svg') center/100% 100% no-repeat;mask:url('/invitation/venue-paper-mask.svg') center/100% 100% no-repeat}
+.venueLink:hover{transform:translateY(-2px);filter:drop-shadow(0 7px 5px #3e281d77)}
+.venueLink:active{transform:translateY(1px);filter:drop-shadow(0 2px 2px #3e281d55)}
+.antiqueMap{display:block;flex:none;width:37px;height:34px;filter:drop-shadow(1px 2px 1px #603d2450)}
+.antiqueCompass{display:block;flex:none;width:33px;height:33px;filter:drop-shadow(1px 2px 1px #603d2445)}

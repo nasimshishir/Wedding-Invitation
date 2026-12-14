@@ -1,4 +1,4 @@
 .song{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:35}
-.song>button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:0;border-radius:28px;padding:11px 17px;background:#faf4e6f5;color:#51452e;font:500 11px system-ui,sans-serif;box-shadow:0 2px 14px #17040925;cursor:pointer}
+.song>button{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:0;border-radius:50%;padding:0;background:#faf4e6f5;color:#51452e;box-shadow:0 2px 14px #17040925;cursor:pointer}
 .song>button:focus{outline:none}.song>button:focus-visible{filter:brightness(1.15)}.song>button:disabled{cursor:wait;opacity:.7}
 .error{max-width:230px;margin:0 0 8px!important;padding:10px 14px;border-radius:12px;background:#faf4e6;color:#51452e;font:12px/1.5 system-ui,sans-serif}
