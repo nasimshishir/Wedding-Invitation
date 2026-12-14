@@ -25,3 +25,21 @@ final fill to leave every detail visible. These simulate drawing, rather than
 reconstructing individual pencil strokes. Both trigger once on entering view
 after unsealing, and are immediate when reduced motion is enabled.
 The faint marginalia and timeline illustrations are original code-native SVG.
+
+Photographic material update from the user-supplied reference
+Rolled_parchment_with_wax_seal_68e7b6ec.jpg, using built-in image generation:
+- realistic-roller.png: isolate/recreate one crumpled antique paper cylinder on
+  a dark walnut spindle, torn paper ends, no ribbon/seal/table, transparency.
+- realistic-parchment.png: flat photographic paper fibers and faint creases
+  matching that roll, pale readable center, no objects or text.
+- realistic-seal.png: crimson wax seal with crowned heraldic shield, isolated.
+- satin-ribbon.png: burgundy woven satin crossing and hanging tails, isolated.
+The repeating deckled-edge-mask.svg provides uneven sides on the actual opened
+paper. Photographic roller layers follow the same animated paper edge value
+in both directions; existing text, portrait and music behavior is preserved.
+
+
+## Second portrait replacement — 14 December 2026
+- Output: `portrait-embrace.png`, generated with the built-in image generation tool.
+- Edit target: user-supplied `/Users/nasimshishir/Downloads/IMG_7609.JPEG`. Style reference: existing `portrait.png`. The original photo and former drawing are preserved.
+- Final prompt: Use case: style-transfer. Image 1 is the edit target wedding photo; Image 2 is style reference only. Convert Image 1 to a delicate antique sepia pencil and brown ink drawing on pale cream parchment, matching Image 2's fine crosshatching, restrained shading and faded vignette edges. Preserve the actual couple, their back-facing embrace, clothing embroidery, proportions, and the tree setting from Image 1. Do NOT use the pose or people composition from Image 2. Reframe to a portrait illustration with the couple filling the lower two-thirds, reducing excess empty sky but retaining the graceful framing branches. Show both full figures and their feet, natural anatomy. Soft fading outer margins into warm pale cream paper, no rectangular photo border, no text, no watermark. Clear detailed drawing of the embracing couple, lighter background trees. This replaces the second drawing on a royal parchment wedding invitation.

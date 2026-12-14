@@ -41,3 +41,67 @@
 .heroPortrait[data-portrait-drawing]{mask-image:linear-gradient(transparent,#000 8%,#000 85%,transparent)}
 .portrait [data-portrait-drawing],.hands [data-portrait-drawing]{width:100%}
 .hands [data-portrait-drawing] img{max-height:none;object-fit:contain}
+
+/* Photographic reference materials; the roll motion still shares one edge value. */
+.scene{padding-inline:22px;background:radial-gradient(ellipse at 50% 40%,#514333,#231d17 80%)}
+.parchment{background:#e6d2ae url('/sample-6/realistic-parchment.png') center top/820px auto;mask-image:url('/sample-6/deckled-edge-mask.svg');mask-size:100% 480px;mask-repeat:repeat-y;mask-position:center top}
+.parchment::before{background:linear-gradient(90deg,#80532266,transparent 4%,transparent 96%,#70441e66);opacity:.6}
+.held{width:min(calc(100% - 44px),820px)}
+.roll{width:min(calc(100% - 8px),920px);height:auto;aspect-ratio:6.2;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 9px 7px #140b0780)}
+.roll::before,.roll::after{display:none}.roll>img{position:absolute;left:0;top:50%;translate:0 -50%;display:block;width:100%;height:auto;max-width:none;pointer-events:none;user-select:none}.lower{box-shadow:none}
+.ribbon{left:50%;top:50%;translate:-50% -47%;width:clamp(110px,17vw,180px);height:clamp(210px,33vw,350px);background:none;border:0;box-shadow:none;filter:drop-shadow(2px 3px 3px #21070966)}
+.ribbon img{display:block;width:100%;height:100%;object-fit:contain}
+.seal{width:clamp(90px,13vw,135px);filter:drop-shadow(1px 5px 4px #1e080b80)}
+.border>span{background:none}.timelineMark{background:#e6d2ae;box-shadow:0 0 12px 5px #e6d2ae}
+@media(max-width:600px){.scene{padding-inline:18px}.held{width:calc(100% - 36px)}.ink{padding-inline:9%}.seal{width:94px}}
+
+/* The sheet and the paper wound around the spindle share a physical width.
+   The photographed paper occupies 76% of the roller asset; the rest is wood. */
+.scene{--roller-width:min(calc(100vw - 8px),920px);--sheet-width:calc(var(--roller-width) * .76);padding-inline:0}
+.parchment,.held{width:var(--sheet-width);max-width:none}
+.roll{width:var(--roller-width)}
+.ribbon{width:calc(var(--roller-width) * .29);height:calc(var(--roller-width) / 6.2 * 2.85);translate:-50% -36%}
+.ribbon img{object-fit:fill;mask-image:linear-gradient(transparent,#000 2%,#000)}
+.parchment::before{background:url('/sample-6/edge-patina.svg') center top/100% 480px repeat-y;opacity:.85}
+@media(max-width:600px){.scene{padding-inline:0}.parchment,.held{width:var(--sheet-width)}.ink{padding-inline:9%}.hero h1{font-size:clamp(45px,14.8vw,62px)}}
+
+/* Quieter manuscript copy, with stronger programme times and engraved icons. */
+.scene{font-size:23px;line-height:1.3}
+.scene .small{font-size:18px;line-height:1.25}
+.scene .translation{font-size:18.5px!important;line-height:1.3}
+.scene .heroLine{font-size:21px;line-height:1.25}
+.scene .date{font-size:23px;line-height:1.25}
+.scene h2{font-size:40px;line-height:1.15}
+.invitation h2{font-size:36px;margin-top:24px;margin-bottom:12px}
+.invitation>div>p{margin:15px auto}
+.details p,.venue>p:not(.venueName):not(.when){font-size:21px;line-height:1.25}
+.scene .venueName{font-size:32px;line-height:1.15}
+.scene .when{font-size:24px;line-height:1.25}
+.portrait figcaption{font-size:20px;line-height:1.25}
+.footer>p:first-of-type{font-size:23px;line-height:1.25}
+.programme .timeline>li{min-height:155px;padding:18px 0}
+.timelineCopy h3{font-size:21px;line-height:1.15;margin-bottom:7px}
+.programme .timeline time{font-weight:600;line-height:1.15}
+.timelineEtching{opacity:1;color:#713f24}
+.timelineEtching svg{stroke-width:1.7;filter:drop-shadow(0 1px 0 #f6e3be)}
+.timeline>li:nth-of-type(2) .timelineEtching,.timeline>li:nth-of-type(4) .timelineEtching{color:#89482b}
+.timeline>li:nth-of-type(3) .timelineEtching,.timeline>li:nth-of-type(5) .timelineEtching{color:#4b5b36}
+.timelineStem{opacity:.75}.timelineMark{color:#80511c}
+@media(max-width:600px){
+.scene p{font-size:20.5px;line-height:1.28}
+.scene .small{font-size:16px}.scene .translation{font-size:18px!important}
+.scene .heroLine{font-size:19.5px}.scene .date{font-size:21px}
+.scene h2{font-size:32px}.invitation h2{font-size:33px}
+.scene .venueName{font-size:27px}.scene .when{font-size:22px}
+.details p,.venue>p:not(.venueName):not(.when){font-size:20px}
+.scene .signature{font-size:33px;line-height:1.2}
+.programme h2{font-size:30px}
+.programme .timeline>li{min-height:145px;padding:16px 0}
+.timelineCopy h3{font-size:19.5px;line-height:1.15;margin-bottom:6px}
+}
+
+/* Feather the complete drawing, including its animated ink, into the sheet. */
+.scene :is(.portrait,.hands) [data-portrait-drawing]{
+  mask-image:linear-gradient(to bottom,transparent,#000 7%,#000 88%,transparent),linear-gradient(to right,transparent,#000 12%,#000 88%,transparent);
+  mask-composite:intersect;
+}
