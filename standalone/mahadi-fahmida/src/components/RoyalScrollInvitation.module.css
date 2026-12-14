@@ -1,0 +1,107 @@
+@font-face{font-family:RoyalHand;src:url('/invitation/caveat.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:RoyalScript;src:url('/invitation/great-vibes.ttf') format('truetype');font-weight:400;font-display:swap}
+.scene{min-height:100svh;background:radial-gradient(ellipse at top,#51402d,#211a15 80%);color:#4b2f1c;font-family:RoyalHand,cursive;font-size:clamp(25px,3.4vw,33px);line-height:1.35;text-align:center;padding:0 16px;overflow:clip}
+.scene *{box-sizing:border-box}.scene :is(h1,h2,p,figure){margin:0}.scene a{color:inherit}.scene button{font:inherit;cursor:pointer}.scene :is(a,button):focus-visible{outline:2px solid #784b24;outline-offset:5px}
+.parchment{position:relative;width:min(100%,820px);margin:0 auto;background:#e3c99d;box-shadow:0 0 50px #0006;isolation:isolate}
+.parchment::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#8050203b,transparent 8%,transparent 92%,#8050203b),url('/invitation/parchment.png') center top/820px auto;opacity:.48;pointer-events:none}
+.held{position:fixed;top:0;left:0;right:0;width:min(calc(100% - 32px),820px);height:100svh;overflow:hidden}
+.ink{position:relative;min-height:100svh;padding:55px 10% 65px}.border{position:absolute;inset:22px 22px;z-index:-1;border:1px solid #78451d66;pointer-events:none}.border::before{content:"";position:absolute;inset:5px;border:1px solid #78451d33}.border::after{content:"❦";position:absolute;left:50%;top:-18px;translate:-50% 0;font-size:28px;color:#84572a;background:#e3c99d;padding:0 14px}
+.small{font-size:clamp(18px,2.4vw,23px);letter-spacing:.3px}.hero{padding-top:20px}.flourish{display:flex;align-items:center;justify-content:center;gap:15px;color:#8b5b30;font:30px Georgia,serif;margin:25px auto;width:75%}.flourish span{height:1px;flex:1;background:linear-gradient(90deg,transparent,#875425)}.flourish span:last-child{rotate:180deg}
+.hero h1{display:flex;flex-direction:column;font-family:RoyalScript,cursive;font-size:clamp(66px,10vw,105px);font-weight:400;line-height:1.12;outline:none;color:#58301e}.hero h1 em{font-family:RoyalHand,cursive;font-size:.47em;font-style:normal;line-height:1.2;color:#8e542d}.heroLine{font-size:clamp(23px,3vw,29px);margin-top:22px!important}.date{font-size:clamp(23px,3vw,29px);margin-top:24px!important}.heroPortrait{display:block;width:125%;max-width:none;margin:25px -12.5% 0;mix-blend-mode:multiply;mask-image:linear-gradient(transparent,#000 8%,#000 85%,transparent)}
+.readOn{display:inline-grid;place-items:center;width:44px;height:44px;text-decoration:none;margin-top:-5px}.invitation{padding-top:45px;scroll-margin-top:25px}.arabic{font-family:Georgia,serif;font-size:clamp(24px,4vw,35px);line-height:1.8}.translation{font-size:22px!important;margin:15px auto 0!important}.invitation>p{margin:20px auto}.scene h2{font-family:RoyalScript,cursive;font-size:clamp(38px,5.4vw,55px);font-weight:400;line-height:1.25;color:#643a22}.invitation h2{margin:28px -6% 15px}.invitation .ampersand{font-family:RoyalScript,cursive;font-size:62px;line-height:1;margin:30px auto}
+.portrait{margin:55px auto 0!important;width:92%}.portrait img,.hands img{display:block;width:100%;mix-blend-mode:multiply;mask-image:linear-gradient(transparent,#000 7%,#000 88%,transparent)}.portrait figcaption{margin-top:10px;font-size:25px}.venue{padding-top:35px}.venue h2{margin:12px -5% 25px}.venueName{font-size:clamp(29px,4.5vw,40px);line-height:1.2;margin-bottom:15px!important}.venue>p:not(.small){margin-top:15px}.when{margin-top:28px!important}.link{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;text-decoration:none;border-bottom:1px solid #79502b66;font-size:24px;margin-top:20px}.link:hover{color:#8e542d}
+.programme{padding-top:40px}.programme h2{margin:0 -8% 25px}.programme ol{list-style:none;margin:0;padding:0;text-align:left}.programme li{display:grid;grid-template-columns:105px 1fr;gap:15px;padding:15px 0;border-bottom:1px solid #79502b33;font-size:27px;align-items:baseline}.programme time{font-size:25px;white-space:nowrap;color:#814a29}.details{padding:50px 0 0;display:grid;gap:35px}.details h2{margin-bottom:14px}.hands{width:80%;margin:45px auto 0!important}.hands img{max-height:520px;object-fit:cover}.footer{padding-top:5px}.signature{font-family:RoyalScript,cursive;font-size:42px;line-height:1.3;margin:35px auto 5px!important}.replay{display:flex;align-items:center;justify-content:center;gap:8px;margin:30px auto 0;background:none;border:0;color:#79502b;min-height:44px;font-size:20px!important;text-decoration:underline;text-underline-offset:5px}
+.cover{position:fixed;inset:0;z-index:65;overflow:hidden;pointer-events:none}.roll{position:absolute;left:50%;translate:-50% -50%;width:min(calc(100% - 12px),850px);height:clamp(75px,12svh,120px);border-radius:50%/15%;background:linear-gradient(#6c4826,#bc945c 10%,#ebd3a9 32%,#f2dfb9 45%,#d0ad75 75%,#75502c);box-shadow:0 8px 17px #160c0777,inset 0 2px 2px #ffedca;isolation:isolate}.roll::before{content:"";position:absolute;inset:0;border-radius:inherit;background:url('/invitation/parchment.png') center/cover;mix-blend-mode:multiply;opacity:.25}.roll::after{content:"";position:absolute;inset:7px 10px;border-top:1px solid #fff0cf77;border-bottom:1px solid #5e391f55;border-radius:50%/20%}.roll i,.roll span{position:absolute;top:1%;height:98%;width:20px;border-radius:50%;background:repeating-radial-gradient(ellipse,#654122 0 1px,#c19b65 2px 4px,#e9cea1 5px 7px)}.roll i{left:-4px}.roll span{right:-4px}.lower{box-shadow:0 -8px 17px #160c0766}
+.ribbon{position:absolute;left:calc(50% - 21px);top:calc(42% - 55px);height:calc(16% + 110px);width:42px;background:linear-gradient(90deg,#361018,#783142 22%,#54202d 65%,#361018);border-left:1px solid #b08b5c;border-right:1px solid #9d774d;box-shadow:4px 0 6px #2c100c55;transform-origin:center}
+.seal{position:absolute;top:50%;left:50%;translate:-50% -50%;width:128px;border:0!important;padding:0!important;background:none;pointer-events:auto;filter:drop-shadow(1px 5px 4px #2a0c0880);line-height:0;-webkit-tap-highlight-color:transparent}.seal>span{width:100%}.seal img{width:100%;height:auto;display:block}.seal:focus,.seal:focus-visible,.seal:active{outline:none!important;box-shadow:none}.seal:focus-visible{filter:brightness(1.2)}
+@media(max-width:600px){.scene{padding:0 6px}.held{width:calc(100% - 12px)}.ink{padding:42px 9% 50px}.border{inset:15px 13px}.hero{padding-top:10px}.hero h1{font-size:69px}.small{font-size:20px}.date{font-size:24px}.heroPortrait{width:128%;margin-left:-14%;margin-right:-14%;margin-top:23px}.invitation{padding-top:25px}.translation{font-size:21px!important}.scene h2{font-size:39px}.scene p{font-size:26px}.programme li{grid-template-columns:85px 1fr;gap:10px;font-size:25px}.programme time{font-size:23px}.portrait{width:109%;margin-left:-4.5%!important}.portrait figcaption{font-size:23px}.hands{width:95%}.signature{font-size:38px!important}.scene .small{font-size:20px}.scene .date{font-size:24px}.scene .arabic{font-size:25px}}
+@media(prefers-reduced-motion:reduce){.scene *{scroll-behavior:auto!important}}
+
+/* Faint botanical marginalia instead of a ruled frame. */
+.border{inset:24px 9px;border:0;z-index:-1;opacity:.34}
+.border::before,.border::after{content:"";position:absolute;top:35px;bottom:35px;width:20px;inset-inline:auto;background:url('/invitation/marginalia.svg') center top/20px 160px repeat-y;border:0;padding:0;translate:none}
+.border::before{left:0;inset-block:35px}.border::after{right:0;left:auto;rotate:180deg;inset-block:35px}
+.border>span{position:absolute;left:50%;translate:-50% 0;top:-16px;font:40px Georgia,serif;color:#79522f}
+.border>span:last-child{top:auto;bottom:-16px;rotate:180deg}
+.blessing{padding:0 0 35px}.scene .arabic{font-size:clamp(25px,3.7vw,33px);line-height:1.9}.scene .translation{font-size:20px!important;line-height:1.45;color:#705039;margin-top:13px!important}
+.scene{font-size:25px;line-height:1.45}.scene .small{font-size:19px;color:#72543c}.hero{padding-top:15px}.hero h1{font-size:89px;line-height:1.1}.heroLine{font-size:23px;color:#72543c}.scene .date{font-size:25px;line-height:1.4}.scene h2{font-size:43px;line-height:1.3}.invitation>div>p{margin:18px auto;color:#6d4c33}.invitation h2{font-size:39px}.scene .venueName{font-size:34px;color:#4b2f1c}.scene .when{font-size:26px}.details p,.venue>p:not(.venueName):not(.when){font-size:23px;color:#705039}.portrait figcaption{font-size:22px;color:#795b42}.scene .signature{font-size:39px}.footer>p:first-of-type{font-size:25px}.flourish{opacity:.65}
+/* Alternating manuscript timeline with small engraved vignettes. */
+.programme{padding-top:50px}.programme h2{margin-bottom:30px}
+.programme .timeline{position:relative;list-style:none;padding:10px 0;margin:0 -3%;isolation:isolate}
+.timelineStem{position:absolute;left:calc(50% - 10px);top:0;width:20px;height:100%;color:#8a623c;opacity:.55;z-index:-1}
+.programme .timeline>li{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 38px minmax(0,1fr);gap:10px;align-items:center;min-height:190px;border:0;padding:24px 0;font-size:25px}
+.timelineCopy{grid-column:1;grid-row:1;text-align:right}.timelineCopy h3{font-family:RoyalHand,cursive;font-size:25px;font-weight:400;line-height:1.3;color:#654329;margin:0 0 12px}.programme .timeline time{display:block;font-size:29px;color:#4b2f1c;line-height:1.2}
+.timelineMark{grid-column:2;grid-row:1;text-align:center;color:#9b713f;background:#dfc295;border-radius:50%;font:25px Georgia,serif;line-height:30px;width:28px;justify-self:center;box-shadow:0 0 12px 5px #dfc295}
+.timelineEtching{grid-column:3;grid-row:1;width:80px;justify-self:center;color:#765334;opacity:.75;rotate:2deg}.timelineEtching svg{display:block;width:100%;height:auto}
+.timeline>li:nth-of-type(even) .timelineCopy{grid-column:3;text-align:left}.timeline>li:nth-of-type(even) .timelineEtching{grid-column:1;rotate:-3deg}
+@media(max-width:600px){.ink{padding-top:44px}.border{inset:20px 5px}.border::before,.border::after{width:15px;background-size:15px 145px}.scene p{font-size:22px}.scene .small{font-size:17px}.scene .translation{font-size:19px!important}.blessing{padding-bottom:30px}.hero h1{font-size:62px}.scene .heroLine{font-size:21px}.scene .date{font-size:23px}.scene h2{font-size:34px}.invitation h2{font-size:35px}.scene .venueName{font-size:29px}.scene .when{font-size:24px}.details p,.venue>p:not(.venueName):not(.when){font-size:21px}.scene .signature{font-size:35px}.programme h2{font-size:32px}.programme .timeline{margin:0 -4%}.programme .timeline>li{grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);gap:7px;min-height:180px;padding:20px 0}.timelineCopy h3{font-size:23px}.programme .timeline time{font-size:26px}.timelineEtching{width:65px;max-width:100%}.timelineMark{font-size:21px;width:23px;line-height:27px}.scene .arabic{font-size:25px}}
+
+/* Ink settles on the same paper; no zooming, typing cursor or shifting copy. */
+.scene [data-portrait-drawing]{mix-blend-mode:multiply;mask-image:linear-gradient(transparent,#000 7%,#000 88%,transparent)}
+.heroPortrait[data-portrait-drawing]{mask-image:linear-gradient(transparent,#000 8%,#000 85%,transparent)}
+.portrait [data-portrait-drawing],.hands [data-portrait-drawing]{width:100%}
+.hands [data-portrait-drawing] img{max-height:none;object-fit:contain}
+
+/* Photographic reference materials; the roll motion still shares one edge value. */
+.scene{padding-inline:22px;background:radial-gradient(ellipse at 50% 40%,#514333,#231d17 80%)}
+.parchment{background:#e6d2ae url('/invitation/realistic-parchment.png') center top/820px auto;mask-image:url('/invitation/deckled-edge-mask.svg');mask-size:100% 480px;mask-repeat:repeat-y;mask-position:center top}
+.parchment::before{background:linear-gradient(90deg,#80532266,transparent 4%,transparent 96%,#70441e66);opacity:.6}
+.held{width:min(calc(100% - 44px),820px)}
+.roll{width:min(calc(100% - 8px),920px);height:auto;aspect-ratio:6.2;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 9px 7px #140b0780)}
+.roll::before,.roll::after{display:none}.roll>img{position:absolute;left:0;top:50%;translate:0 -50%;display:block;width:100%;height:auto;max-width:none;pointer-events:none;user-select:none}.lower{box-shadow:none}
+.ribbon{left:50%;top:50%;translate:-50% -47%;width:clamp(110px,17vw,180px);height:clamp(210px,33vw,350px);background:none;border:0;box-shadow:none;filter:drop-shadow(2px 3px 3px #21070966)}
+.ribbon img{display:block;width:100%;height:100%;object-fit:contain}
+.seal{width:clamp(90px,13vw,135px);filter:drop-shadow(1px 5px 4px #1e080b80)}
+.border>span{background:none}.timelineMark{background:#e6d2ae;box-shadow:0 0 12px 5px #e6d2ae}
+@media(max-width:600px){.scene{padding-inline:18px}.held{width:calc(100% - 36px)}.ink{padding-inline:9%}.seal{width:94px}}
+
+/* The sheet and the paper wound around the spindle share a physical width.
+   The photographed paper occupies 76% of the roller asset; the rest is wood. */
+.scene{--roller-width:min(calc(100vw - 8px),920px);--sheet-width:calc(var(--roller-width) * .76);padding-inline:0}
+.parchment,.held{width:var(--sheet-width);max-width:none}
+.roll{width:var(--roller-width)}
+.ribbon{width:calc(var(--roller-width) * .29);height:calc(var(--roller-width) / 6.2 * 2.85);translate:-50% -36%}
+.ribbon img{object-fit:fill;mask-image:linear-gradient(transparent,#000 2%,#000)}
+.parchment::before{background:url('/invitation/edge-patina.svg') center top/100% 480px repeat-y;opacity:.85}
+@media(max-width:600px){.scene{padding-inline:0}.parchment,.held{width:var(--sheet-width)}.ink{padding-inline:9%}.hero h1{font-size:clamp(45px,14.8vw,62px)}}
+
+/* Quieter manuscript copy, with stronger programme times and engraved icons. */
+.scene{font-size:23px;line-height:1.3}
+.scene .small{font-size:18px;line-height:1.25}
+.scene .translation{font-size:18.5px!important;line-height:1.3}
+.scene .heroLine{font-size:21px;line-height:1.25}
+.scene .date{font-size:23px;line-height:1.25}
+.scene h2{font-size:40px;line-height:1.15}
+.invitation h2{font-size:36px;margin-top:24px;margin-bottom:12px}
+.invitation>div>p{margin:15px auto}
+.details p,.venue>p:not(.venueName):not(.when){font-size:21px;line-height:1.25}
+.scene .venueName{font-size:32px;line-height:1.15}
+.scene .when{font-size:24px;line-height:1.25}
+.portrait figcaption{font-size:20px;line-height:1.25}
+.footer>p:first-of-type{font-size:23px;line-height:1.25}
+.programme .timeline>li{min-height:155px;padding:18px 0}
+.timelineCopy h3{font-size:21px;line-height:1.15;margin-bottom:7px}
+.programme .timeline time{font-weight:600;line-height:1.15}
+.timelineEtching{opacity:1;color:#713f24}
+.timelineEtching svg{stroke-width:1.7;filter:drop-shadow(0 1px 0 #f6e3be)}
+.timeline>li:nth-of-type(2) .timelineEtching,.timeline>li:nth-of-type(4) .timelineEtching{color:#89482b}
+.timeline>li:nth-of-type(3) .timelineEtching,.timeline>li:nth-of-type(5) .timelineEtching{color:#4b5b36}
+.timelineStem{opacity:.75}.timelineMark{color:#80511c}
+@media(max-width:600px){
+.scene p{font-size:20.5px;line-height:1.28}
+.scene .small{font-size:16px}.scene .translation{font-size:18px!important}
+.scene .heroLine{font-size:19.5px}.scene .date{font-size:21px}
+.scene h2{font-size:32px}.invitation h2{font-size:33px}
+.scene .venueName{font-size:27px}.scene .when{font-size:22px}
+.details p,.venue>p:not(.venueName):not(.when){font-size:20px}
+.scene .signature{font-size:33px;line-height:1.2}
+.programme h2{font-size:30px}
+.programme .timeline>li{min-height:145px;padding:16px 0}
+.timelineCopy h3{font-size:19.5px;line-height:1.15;margin-bottom:6px}
+}
+
+/* Feather the complete drawing, including its animated ink, into the sheet. */
+.scene :is(.portrait,.hands) [data-portrait-drawing]{
+  mask-image:linear-gradient(to bottom,transparent,#000 7%,#000 88%,transparent),linear-gradient(to right,transparent,#000 12%,#000 88%,transparent);
+  mask-composite:intersect;
+}
